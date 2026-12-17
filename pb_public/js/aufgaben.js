@@ -80,7 +80,7 @@ function renderTasks() {
         <div class="flex items-start justify-between gap-2">
           <button class="task-toggle-done shrink-0 w-5 h-5 rounded-full border-2 mt-0.5 ${task.done ? 'bg-pine border-pine' : 'border-ink/25'}" data-id="${task.id}" aria-label="${escapeHtml(tk('tasks.markDone'))}"></button>
           <div class="flex-1 min-w-0">
-            <div class="font-serif text-base truncate ${task.done ? 'line-through' : ''}">${escapeHtml(displayTitle)}</div>
+            <div class="font-head text-base truncate ${task.done ? 'line-through' : ''}">${escapeHtml(displayTitle)}</div>
             ${notesDisplay ? `<div class="text-xs text-ink/60 mt-0.5 whitespace-pre-line">${escapeHtml(localizeNotes(notesDisplay))}</div>` : ''}
             ${shoppingPlanBadgeHtml(task)}
             ${smartAuto ? `<div class="text-[11px] text-ink/50 mt-1.5">${escapeHtml(tk('tasks.autoStarts', { icon: smartAuto.device.icon, action: smartAuto.action.label, time: smartAuto.time }))}</div>` : ''}
@@ -140,12 +140,13 @@ function renderTasks() {
   });
 }
 
-// Builds the "Zugewiesen:" note line from the chosen people (as for events).
+// Builds the assignment line from the chosen people (as for events; language of the app since 1.185.1).
 function buildAssignedNotes(baseNotes, assigneeIds) {
   if (!assigneeIds || !assigneeIds.length) return baseNotes;
-  const label = assigneeIds.includes(TASK_ALL) ? 'Alle' : assigneeIds.map(id => memberLabelRaw(memberById(id))).filter(Boolean).join(', ');
-  if (!label) return baseNotes;
-  return (baseNotes ? baseNotes + '\n\n' : '') + 'Zugewiesen: ' + label;
+  const all = assigneeIds.includes(TASK_ALL);
+  const names = all ? null : assigneeIds.map(id => memberLabelRaw(memberById(id))).filter(Boolean);
+  if (!all && !names.length) return baseNotes;
+  return (baseNotes ? baseNotes + '\n\n' : '') + buildAssignLine(names);
 }
 
 /* ---------- "All tasks done" ----------
@@ -179,7 +180,7 @@ function showAllTasksDoneCelebration() {
   box.className = 'done-celebrate';
   box.innerHTML = `<div class="done-celebrate-box">
     <div class="done-celebrate-icon">🎉</div>
-    <div class="font-serif text-2xl mt-2">${escapeHtml(me ? tk('tasks.allDoneName', { name: me.name }) : tk('tasks.allDone'))}</div>
+    <div class="font-head text-2xl mt-2">${escapeHtml(me ? tk('tasks.allDoneName', { name: me.name }) : tk('tasks.allDone'))}</div>
     <div class="text-sm text-ink/60 mt-1">${escapeHtml(tk('tasks.allDoneSub'))}</div>
   </div>`;
   const dismiss = () => {
@@ -212,11 +213,13 @@ async function toggleTaskDone(task, opts = {}) {
   queueTaskDone(task.id, newDone);
   rebuildAufgaben();
   renderTasks();
+  if (typeof paEmit === 'function') paEmit('task.done', paTaskView(aufgaben.find(x => x.id === task.id) || task));   // event for add-ons (since 1.192.0)
   // Planned shopping checked off? -> book the amounts per shop directly in Finance
   const plan = newDone ? shoppingPlanForTask(task.id) : null;
   const openPlan = !!(plan && !plan.bookedAt && !isCurrentUserGuest() && plan.listIds.some(id => getShoppingList(id)));
   // Last open task so far checked off? -> celebration animation (the server sends the notification 10 s later)
   if (newDone && !openPlan && allMyTasksDoneUntilNow(task.id)) showAllTasksDoneCelebration();
+  if (newDone && window.pinnStreak) pinnStreak.check(); // streak of the own tasks (js/serien.js, since 1.186.0)
   if (openPlan) openShoppingPlanDone(task.id, task.title);
   if (plan || shoppingPlanForTask(task.id)) paCall('shops.sync', false); // add-on "Location": planned shopping trips
   // Smart home: action "On check-off" (e.g. reminder LED off) - let it save briefly first, then start
@@ -360,13 +363,12 @@ document.getElementById('taskTimeWindowCheckbox').addEventListener('change', (e)
   document.getElementById('taskTimeWindowFields').classList.toggle('hidden', !e.target.checked);
 });
 
-// Reads the assignment from the "Zugewiesen: ..." line ("Alle" stays "Alle").
+// Reads the assignment from the assignment line (any language; "everyone" stays "everyone").
 function assigneeIdsFromNotes(notes) {
-  const match = (notes || '').match(/Zugewiesen:\s*(.+)/);
-  if (!match) return [];
-  const names = match[1].split(',').map(n => n.trim().toLowerCase()).filter(Boolean);
-  if (names.includes('alle')) return [TASK_ALL];
-  return members.filter(m => names.includes(memberLabelRaw(m).toLowerCase()) || names.includes(m.name.toLowerCase())).map(m => m.id);
+  const a = parseAssignLine(notes);
+  if (!a.found) return [];
+  if (a.all) return [TASK_ALL];
+  return membersOfAssignLine(notes).map(m => m.id);
 }
 
 function openEditTaskModal(task) {
@@ -449,6 +451,7 @@ document.getElementById('saveTask').addEventListener('click', async () => {
   setTaskShoppingMode(false);
   rebuildAufgaben();
   renderTasks();
+  if (typeof paEmit === 'function') paEmit('task.saved', paTaskView(aufgaben.find(x => x.id === payload.id) || payload));   // event for add-ons (since 1.192.0)
   if (shoppingMode && isNew) finShowToast(tk('tasks.shoppingPlanned'));
   await flushOutbox();
   notifyIfQueuedOffline();

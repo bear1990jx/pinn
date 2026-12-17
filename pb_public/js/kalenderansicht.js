@@ -3,7 +3,7 @@
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
    Contents: renderCalendar and the views day, week (timeline, list, phone list), month and year, the time window of the
-   timeline, hour labels, drag & drop of meals onto days, and the mode switch (day/week/month/year) with previous/next/today.
+   timeline, hour labels, the meals at the bottom (blue bars, calMeal…, since 1.185.1), drag & drop of meals onto days, and the mode switch (day/week/month/year) with previous/next/today.
    Appointment data comes from js/offline.js (rebuildEvents), the meal popup is in js/essenplanen.js. */
 
 /* ==========================================================
@@ -25,11 +25,54 @@ function applyOverviewCalendarHeight() {
   body.style.overflowY = compact ? 'visible' : '';
 }
 
+// The events page or the calendar page of an add-on (since 1.188.0): month and year exist there, a day opens in place
+function calIsEventsPage() { return currentView === 'termine' || (typeof paIsCalendarView === 'function' && paIsCalendarView(currentView)); }
+function calIsHostPage() { return typeof paIsCalendarView === 'function' && paIsCalendarView(currentView); }
+// Meals belong to the calendar of the family, not to the calendar page of an add-on
+function calShowMeals() { return !calIsHostPage(); }
+
+// Layers of add-ons (since 1.188.0): a round button next to the view button switches entries of an add-on on and off in the
+// calendar (e.g. the shift plan). provides 'calendar.layers' → [{ id, icon, label(), on(), toggle() }]; after a toggle the core
+// builds the events again. Not on the calendar page of an add-on (the page shows its own entries anyway).
+function calLayerList() {
+  if (calIsHostPage() || typeof paCallAll !== 'function') return [];
+  let out = [];
+  try { paCallAll('calendar.layers').forEach(l => { if (Array.isArray(l)) out = out.concat(l); }); } catch (e) { out = []; }
+  return out.filter(l => l && /^[a-z][a-z0-9_-]{1,30}$/.test(String(l.id || '')) && typeof l.on === 'function' && typeof l.toggle === 'function');
+}
+function calRenderLayerBtns() {
+  const slot = document.getElementById('calLayerSlot');
+  if (!slot) return;
+  const layers = calLayerList();
+  const label = l => { try { return String(l.label() || l.id); } catch (e) { return l.id; } };
+  const sig = layers.map(l => l.id + ':' + (l.on() ? 1 : 0) + ':' + l.icon + ':' + label(l)).join('|');
+  if (slot.dataset.sig === sig) return;
+  slot.dataset.sig = sig;
+  slot.innerHTML = layers.map(l => {
+    const on = !!l.on();
+    const t = tk(on ? 'cal.layer.hide' : 'cal.layer.show', { name: label(l) });
+    return `<button type="button" class="cal-layerbtn w-9 h-9 rounded-full border border-ink/15 transition grid place-items-center text-sm${on ? ' is-on' : ''}" data-cal-layer="${escapeHtml(l.id)}" aria-pressed="${on}" title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}">${escapeHtml(String(l.icon || '🧩').slice(0, 8))}</button>`;
+  }).join('');
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest && e.target.closest('#calLayerSlot [data-cal-layer]');
+  if (!btn) return;
+  const l = calLayerList().find(x => x.id === btn.dataset.calLayer);
+  if (!l) return;
+  try { l.toggle(); } catch (err) { /* the add-on is gone */ }
+  rebuildEvents();
+  renderCalendar();
+});
+
 function renderCalendar() {
   try {
+    // timeline / split view (since 1.185.0, js/kalenderbahnen.js): mode button and the scroll position of the lanes
+    if (typeof clnSyncModeBtn === 'function') clnSyncModeBtn();
+    calRenderLayerBtns();
+    if (typeof clnSaveScroll === 'function') clnSaveScroll(document.getElementById('calendarBody'));
     applyOverviewCalendarHeight();
     if (currentView === 'uebersicht' && calendarMode === 'day') { renderDayView(); return; }
-    if (currentView === 'termine') {
+    if (calIsEventsPage()) {
       if (calendarMode === 'day') { renderDayView(); return; }
       if (calendarMode === 'month') { renderMonthGrid(); return; }
       if (calendarMode === 'year') { renderYearGrid(); return; }
@@ -103,6 +146,84 @@ function computeTimeRange(eventsList) {
   return { start, end };
 }
 
+// ---------- Meals of the calendar (since 1.185.1): blue bars, docked at the bottom ----------
+// The block grows upwards with its meals up to two bars, then it scrolls; on today the meal of the current time of day
+// stands on top (breakfast until 10:30, lunch until 14:30, then dinner) and the list follows the clock by itself.
+function calMealTitle(p) {
+  const recipe = p.recipeId ? recipes.find(r => r.id === p.recipeId) : null;
+  return recipe ? recipe.title : (p.title || tk('common.untitled'));
+}
+function calMealsOfDay(dISO) {
+  return mealPlan.filter(p => p.date === dISO).sort((a, b) => mealTypeRank(a.mealType) - mealTypeRank(b.mealType));
+}
+// One bar; small = cell of a week grid
+function calMealBarHtml(p, small) {
+  return `<div class="cal-meal${small ? ' is-small' : ''} fade-in" data-meal-id="${escapeHtml(p.id)}" data-meal-type="${escapeHtml(mealTypeInfo(p.mealType).id)}" title="${escapeHtml(mealTypeLabel(p.mealType, true))}">
+    <span class="cal-meal-ico">${mealTypeIcon(p.mealType)}</span>
+    <span class="cal-meal-txt">${small ? '' : `<small>${escapeHtml(mealTypeLabel(p.mealType, true))}</small>`}<b>${escapeHtml(calMealTitle(p))}</b></span>
+    <button type="button" class="del-meal cal-meal-del" data-id="${escapeHtml(p.id)}" aria-label="${escapeHtml(tk('cal.deleteMeal'))}">×</button>
+  </div>`;
+}
+// Index of the meal time that is "now": 0 breakfast, 1 lunch, 2 dinner
+function calMealSlotNow() {
+  const n = new Date();
+  const m = n.getHours() * 60 + n.getMinutes();
+  return m < 630 ? 0 : (m < 870 ? 1 : 2);
+}
+// Scrolls a meal list of today so that the meal of the current time of day comes first (left in the row of a day, on top in the
+// cells of a week); a part of the meal before it stays visible, so one can see that there is more (since 1.186.0)
+function calMealsScroll(list) {
+  if (!list) return;
+  const bars = Array.from(list.querySelectorAll('.cal-meal'));
+  list.dataset.slot = String(calMealSlotNow());
+  if (!bars.length || list.dataset.today !== '1') return;
+  const slot = calMealSlotNow();
+  const i = Math.max(0, bars.findIndex(b => mealTypeRank(b.dataset.mealType) >= slot));
+  const target = bars.find(b => mealTypeRank(b.dataset.mealType) >= slot) || bars[bars.length - 1];
+  const row = list.classList.contains('is-row');
+  const peek = i > 0 ? (row ? 28 : Math.round(target.offsetHeight * 0.35)) : 0;
+  if (row) list.scrollLeft = Math.max(0, target.offsetLeft - bars[0].offsetLeft - peek);
+  else list.scrollTop = Math.max(0, target.offsetTop - bars[0].offsetTop - peek);
+}
+let calMealsTimer = 0;
+function calMealsWatch() {
+  if (calMealsTimer) return;
+  calMealsTimer = setInterval(() => {
+    if (document.hidden) return;
+    const slot = String(calMealSlotNow());
+    document.querySelectorAll('#calendarBody .cal-meals-list[data-today="1"]').forEach(l => { if (l.dataset.slot !== slot) calMealsScroll(l); });
+  }, 60000);
+}
+// Block of the day view: heading with "+ Meal", the bars below side by side (they share the width; more scroll sideways)
+function calMealsBlockHtml(dISO) {
+  const meals = calMealsOfDay(dISO);
+  const today = dISO === isoDate(new Date());
+  return `<div class="cal-meals" data-day="${dISO}">
+    <div class="cal-meals-head"><h3>${tk('cal.meals')}</h3><button type="button" id="dayAddMealBtn" class="cal-meals-add">${tk('cal.addMeal')}</button></div>
+    <div id="dayMealsWrap" class="cal-meals-list is-row" data-today="${today ? 1 : 0}">${meals.length ? meals.map(p => calMealBarHtml(p, false)).join('') : `<p class="cal-meals-empty">${tk('cal.noMealsPlanned')}</p>`}</div>
+  </div>`;
+}
+// Cell of a week grid: bars one below the other (two visible, the neighbours peek in) + "+ Meal"
+function calMealsCellHtml(dISO, todayISO) {
+  const meals = calMealsOfDay(dISO);
+  return `<div class="cal-meals-list is-cell${meals.length > 2 ? ' is-long' : ''}" data-today="${dISO === todayISO ? 1 : 0}">${meals.map(p => calMealBarHtml(p, true)).join('')}</div>
+    <button type="button" class="add-meal-btn cal-meals-add is-cell" data-day="${dISO}">${tk('cal.addMeal')}</button>`;
+}
+// Wires add, delete, drag & drop and the scrolling of every meal list inside root
+function calWireMeals(root) {
+  root.querySelectorAll('.add-meal-btn').forEach(btn => btn.addEventListener('click', () => openMealModal(btn.dataset.day, null)));
+  root.querySelectorAll('.cal-meal').forEach(el => attachMealDragSource(el, el.dataset.mealId));
+  root.querySelectorAll('.del-meal').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    mealPlan = mealPlan.filter(p => p.id !== btn.dataset.id);
+    saveMealPlan();
+    renderCalendar();
+    if (currentView === 'uebersicht') renderRecipesForCurrentView();
+  }));
+  root.querySelectorAll('.cal-meals-list').forEach(calMealsScroll);
+  calMealsWatch();
+}
+
 function renderWeekGrid() {
   const { monday, sunday } = currentWeekRange();
   const days = [...Array(7)].map((_, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return d; });
@@ -114,6 +235,8 @@ function renderWeekGrid() {
 
   if (isMobile()) { renderWeekAgenda(days, todayISO); return; }
   if (dayViewDisplayMode === 'list') { renderWeekListGrid(days, todayISO); return; }
+  // timeline / split view on tablet and PC: people × days (js/kalenderbahnen.js); the phone keeps the day-by-day list above
+  if (dayViewDisplayMode === 'rows' || dayViewDisplayMode === 'split') { clnRenderWeek(days, todayISO); return; }
 
   // Common time window over ALL appointments of the week, so all days are scaled the same and
   // comparable (as requested: relative to all appointments in the week).
@@ -155,8 +278,6 @@ function renderWeekGrid() {
       .sort((a, b) => memberFilterSortWeight(a) - memberFilterSortWeight(b))
       .sort(minorSortWeight);
     const timedEvents = computeEventLayout(events.filter(e => e.date === dISO && isEventVisibleAsCalendarEntry(e)));
-    const dayMeals = mealPlan.filter(p => p.date === dISO)
-      .sort((a, b) => mealTypeRank(a.mealType) - mealTypeRank(b.mealType));
 
     // Header row
     const header = document.createElement('div');
@@ -172,6 +293,7 @@ function renderWeekGrid() {
     // All-day
     const allDayCell = document.createElement('div');
     allDayCell.className = 'day-col px-2 py-1 flex flex-col gap-1 min-h-[8px]';
+    allDayCell.dataset.day = dISO; // the day of the cell (since 1.188.0: calendar pages of add-ons react to a tap on a day)
     allDayEvents.forEach(ev => {
       const chip = document.createElement('div');
       const minor = isMinorCalEvent(ev);
@@ -188,11 +310,10 @@ function renderWeekGrid() {
     // Timeline - the height adapts to the common weekly time window, no scrolling needed
     const timelineCell = document.createElement('div');
     timelineCell.className = 'day-col relative';
+    timelineCell.dataset.day = dISO;
     timelineCell.style.backgroundImage = `repeating-linear-gradient(to bottom, rgba(37,35,31,0.06) 0, rgba(37,35,31,0.06) 1px, transparent 1px, transparent ${hourStepPercent}%)`;
     attachDayDropTarget(timelineCell, dISO);
     timedEvents.forEach(ev => {
-      const width = 100 / ev._colCount;
-      const left = ev._col * width;
       // Appointments that span a complete day without real time info (see expandMultiDaySpan)
       // should NOT be shrunk according to the (possibly shortened to 6-22 h) time-window scale -
       // they fill the column edge to edge from top to bottom. Only the time window around them is
@@ -203,52 +324,29 @@ function renderWeekGrid() {
       block.className = 'absolute rounded-md px-1.5 py-1 text-[10px] leading-tight text-ink overflow-hidden fade-in' + (matchesActiveMemberFilter(ev) ? '' : ' opacity-30');
       block.style.top = top + '%';
       block.style.height = Math.max(bottom - top, 3) + '%';
-      block.style.left = left + '%';
-      block.style.width = `calc(${width}% - 2px)`;
       const calColor = colorForCalendarEvent(ev);
-      block.style.backgroundColor = hexToRgba(calColor, ev._col % 2 === 1 ? 0.16 : 0.26);
+      block.style.backgroundColor = hexToRgba(calColor, ev._lvl % 2 === 1 ? 0.16 : 0.26);
       block.style.border = `1px solid ${hexToRgba(calColor, 0.55)}`;
+      // stacked layout since 1.190.0 (js/zeitleiste.js)
+      calStackApply(block, ev, 2, hexToRgba(calColor, ev._lvl % 2 === 1 ? 0.16 : 0.26), hexToRgba(calColor, 0.55));
       const assignedBar = assignedMembersBarHtml(ev);
       if (assignedBar) block.style.paddingLeft = '0.5rem';
-      block.innerHTML = assignedBar + `<div class="font-medium truncate">${escapeHtml(ev.title)}</div>`;
+      block.innerHTML = assignedBar + `<div class="cal-ev-txt font-medium truncate">${escapeHtml(ev.title)}</div>`;
       attachLongPress(block, () => ev);
       timelineCell.appendChild(block);
     });
     timelineRow.appendChild(timelineCell);
 
-    // Meals (always visible, at the very bottom)
+    // Meals (always visible, at the very bottom; blue bars, two visible, then scrolling – since 1.185.1)
     const mealsCell = document.createElement('div');
-    mealsCell.className = 'day-col px-2 py-2 flex flex-col gap-1.5';
+    mealsCell.className = 'day-col cal-meals-cell';
     attachDayDropTarget(mealsCell, dISO);
-    dayMeals.forEach(p => {
-      const recipe = p.recipeId ? recipes.find(r => r.id === p.recipeId) : null;
-      const title = recipe ? recipe.title : (p.title || tk('common.untitled'));
-      const chip = document.createElement('div');
-      chip.className = 'group relative rounded-lg px-2 py-1.5 text-xs text-white cursor-grab active:cursor-grabbing fade-in bg-mustard';
-      chip.title = mealTypeLabel(p.mealType, true);
-      chip.innerHTML = `
-        <div class="leading-snug truncate">${mealTypeIcon(p.mealType)} ${escapeHtml(title)}</div>
-        <button class="del-meal absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-white text-ink/70 text-[10px] grid place-items-center opacity-0 group-hover:opacity-100 transition" data-id="${p.id}" aria-label="${tk('cal.deleteMeal')}">×</button>
-      `;
-      attachMealDragSource(chip, p.id);
-      mealsCell.appendChild(chip);
-    });
-    const addMealBtn = document.createElement('button');
-    addMealBtn.className = 'add-meal-btn py-1.5 rounded-lg border border-dashed border-ink/20 text-ink/40 text-[10px] hover:text-mustard hover:border-mustard transition';
-    addMealBtn.dataset.day = dISO;
-    addMealBtn.textContent = tk('cal.addMeal');
-    mealsCell.appendChild(addMealBtn);
+    mealsCell.innerHTML = calMealsCellHtml(dISO, todayISO);
     mealsRow.appendChild(mealsCell);
   });
 
-  body.querySelectorAll('.add-meal-btn').forEach(btn => btn.addEventListener('click', () => openMealModal(btn.dataset.day, null)));
-  body.querySelectorAll('.del-meal').forEach(btn => btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    mealPlan = mealPlan.filter(p => p.id !== btn.dataset.id);
-    saveMealPlan();
-    renderCalendar();
-    if (currentView === 'uebersicht') renderRecipesForCurrentView();
-  }));
+  calWireMeals(body);
+  calStackTexts(timelineRow);
 }
 
 // List mode of the week view: the same Mon-Sun column layout as the timeline, but each
@@ -263,7 +361,7 @@ function renderWeekAgenda(days, todayISO) {
     const isToday = dISO === todayISO;
     const items = events.filter(e => e.date === dISO && isEventVisibleAsCalendarEntry(e))
       .sort(calListCompare);
-    const meals = mealPlan.filter(p => p.date === dISO)
+    const meals = (calShowMeals() ? mealPlan : []).filter(p => p.date === dISO)
       .sort((a, b) => mealTypeRank(a.mealType) - mealTypeRank(b.mealType));
     const evHtml = items.map(ev => {
       const c = colorForCalendarEvent(ev);
@@ -299,7 +397,7 @@ function renderWeekListGrid(days, todayISO) {
     <div class="flex flex-col flex-1 min-h-0">
       <div id="weekListHeaderRow" class="grid grid-cols-7 shrink-0 bg-paper/95 backdrop-blur z-20"></div>
       <div id="weekListBodyRow" class="grid grid-cols-7 flex-1 min-h-0"></div>
-      <div id="weekListMealsRow" class="grid grid-cols-7 flex-1 min-w-0 shrink-0 border-t border-ink/10"></div>
+      <div id="weekListMealsRow" class="grid grid-cols-7 min-w-0 shrink-0 border-t border-ink/10"></div>
     </div>
   `;
   const headerRow = document.getElementById('weekListHeaderRow');
@@ -312,8 +410,6 @@ function renderWeekListGrid(days, todayISO) {
     const allDayEvents = events.filter(e => e.date === dISO && !e.time && isEventVisibleAsCalendarEntry(e))
       .sort((a, b) => memberFilterSortWeight(a) - memberFilterSortWeight(b));
     const dayEventsRaw = events.filter(e => e.date === dISO && isEventVisibleAsCalendarEntry(e));
-    const dayMeals = mealPlan.filter(p => p.date === dISO)
-      .sort((a, b) => mealTypeRank(a.mealType) - mealTypeRank(b.mealType));
 
     // Header row (identical to the timeline view)
     const header = document.createElement('div');
@@ -329,6 +425,7 @@ function renderWeekListGrid(days, todayISO) {
     // List of this column: all-day + timed appointments together, sorted by time
     const listCell = document.createElement('div');
     listCell.className = 'day-col px-1.5 py-2 flex flex-col gap-1.5 overflow-y-auto min-h-0';
+    listCell.dataset.day = dISO;
     attachDayDropTarget(listCell, dISO);
     // dayEventsRaw already contains the all-day appointments - deduplicate via Set, otherwise they show up twice
     const allItems = [...new Set([...allDayEvents, ...dayEventsRaw])].sort(calListCompare);
@@ -344,54 +441,30 @@ function renderWeekListGrid(days, todayISO) {
       card.style.borderColor = hexToRgba(calColor, 0.55);
       card.innerHTML = `
         <div class="text-[9px] text-ink/50 font-medium">${timeLabel}</div>
-        <div class="text-[11px] font-serif truncate text-ink leading-tight">${escapeHtml(ev.title)}</div>
+        <div class="text-[11px] font-head truncate text-ink leading-tight">${escapeHtml(ev.title)}</div>
       `;
       attachLongPress(card, () => ev);
       listCell.appendChild(card);
     });
     listBodyRow.appendChild(listCell);
 
-    // Meals (identical to the timeline view)
+    // Meals (always visible, at the very bottom; blue bars, two visible, then scrolling – since 1.185.1)
     const mealsCell = document.createElement('div');
-    mealsCell.className = 'day-col px-2 py-2 flex flex-col gap-1.5';
+    mealsCell.className = 'day-col cal-meals-cell';
     attachDayDropTarget(mealsCell, dISO);
-    dayMeals.forEach(p => {
-      const recipe = p.recipeId ? recipes.find(r => r.id === p.recipeId) : null;
-      const title = recipe ? recipe.title : (p.title || tk('common.untitled'));
-      const chip = document.createElement('div');
-      chip.className = 'group relative rounded-lg px-2 py-1.5 text-xs text-white cursor-grab active:cursor-grabbing fade-in bg-mustard';
-      chip.title = mealTypeLabel(p.mealType, true);
-      chip.innerHTML = `
-        <div class="leading-snug truncate">${mealTypeIcon(p.mealType)} ${escapeHtml(title)}</div>
-        <button class="del-meal absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-white text-ink/70 text-[10px] grid place-items-center opacity-0 group-hover:opacity-100 transition" data-id="${p.id}" aria-label="${tk('cal.deleteMeal')}">×</button>
-      `;
-      attachMealDragSource(chip, p.id);
-      mealsCell.appendChild(chip);
-    });
-    const addMealBtn = document.createElement('button');
-    addMealBtn.className = 'add-meal-btn py-1.5 rounded-lg border border-dashed border-ink/20 text-ink/40 text-[10px] hover:text-mustard hover:border-mustard transition';
-    addMealBtn.dataset.day = dISO;
-    addMealBtn.textContent = tk('cal.addMeal');
-    mealsCell.appendChild(addMealBtn);
+    mealsCell.innerHTML = calMealsCellHtml(dISO, todayISO);
     mealsRow.appendChild(mealsCell);
   });
 
-  body.querySelectorAll('.add-meal-btn').forEach(btn => btn.addEventListener('click', () => openMealModal(btn.dataset.day, null)));
-  body.querySelectorAll('.del-meal').forEach(btn => btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    mealPlan = mealPlan.filter(p => p.id !== btn.dataset.id);
-    saveMealPlan();
-    renderCalendar();
-    if (currentView === 'uebersicht') renderRecipesForCurrentView();
-  }));
+  calWireMeals(body);
 }
 
 function jumpToDayView(dISO) {
   const d = new Date(dISO);
   dayOffset = Math.round((d - new Date(new Date().toDateString())) / 86400000);
   calendarMode = 'day';
-  currentView = 'termine';
-  setView('termine');
+  // on the calendar page of an add-on the day opens right there (since 1.188.0)
+  if (calIsHostPage()) { renderCalendar(); } else { currentView = 'termine'; setView('termine'); }
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'day'));
 }
 
@@ -430,7 +503,7 @@ function renderDayView() {
   // In the mobile overview "Essen" now has a section of its own (above the tasks) - the
   // meal area at the bottom of the calendar table is left out there to avoid duplicates.
   // In the appointments tab (also on mobile) it stays as usual.
-  const showInlineMeals = !(isMobile() && currentView === 'uebersicht');
+  const showInlineMeals = !(isMobile() && currentView === 'uebersicht') && calShowMeals();
   // In the overview the calendar column is narrower because of the 3-way split (appointments/tasks/meals)
   // than in its own appointments tab - so ALWAYS the short format there, also on the iPad
   // (which counts as "not mobile" according to isMobile(), but still has little space in the overview).
@@ -453,8 +526,6 @@ function renderDayView() {
     .sort(minorSortWeight);
   const dayEventsRaw = events.filter(e => e.date === dISO && isEventVisibleAsCalendarEntry(e));
   const timedEvents = computeEventLayout(dayEventsRaw);
-  const dayMeals = mealPlan.filter(p => p.date === dISO)
-    .sort((a, b) => mealTypeRank(a.mealType) - mealTypeRank(b.mealType));
 
   const { start: rangeStart, end: rangeEnd } = computeTimeRange(dayEventsRaw);
   const rangeSpan = rangeEnd - rangeStart;
@@ -462,16 +533,18 @@ function renderDayView() {
 
   const body = document.getElementById('calendarBody');
 
-  if (dayViewDisplayMode === 'list') {
+  const mealsBlockHtml = showInlineMeals ? calMealsBlockHtml(dISO) : '';
+
+  if (dayViewDisplayMode === 'rows' || dayViewDisplayMode === 'split') {
+    // timeline (one row per person) or split view (one column per person), since 1.185.0 – js/kalenderbahnen.js
+    body.innerHTML = `<div class="flex flex-col flex-1 min-h-0 w-full"><div id="dayLanesWrap" class="flex-1 min-h-0 flex flex-col"></div>${mealsBlockHtml}</div>`;
+    clnRenderDay(document.getElementById('dayLanesWrap'), dISO, dayEventsRaw);
+  } else if (dayViewDisplayMode === 'list') {
     const compactList = isCompactOverviewCalendarList();
     body.innerHTML = `
-      <div class="flex flex-col w-full${compactList ? '' : ' h-full'}">
+      <div class="flex flex-col w-full${compactList ? '' : ' flex-1 min-h-0'}">
         <div id="dayListWrap" class="${compactList ? '' : 'flex-1 min-h-0 overflow-y-auto '}px-4 py-3 flex flex-col gap-2"></div>
-        ${showInlineMeals ? `<div class="shrink-0 border-t border-ink/10 px-4 py-3">
-          <h3 class="text-xs uppercase tracking-wide text-ink/40 mb-2">${tk('cal.meals')}</h3>
-          <div id="dayMealsWrap" class="flex flex-row gap-2 mb-2"></div>
-          <button id="dayAddMealBtn" class="w-full py-2 rounded-lg border border-dashed border-ink/20 text-ink/40 text-xs hover:text-mustard hover:border-mustard transition">${tk('cal.addMeal')}</button>
-        </div>` : ''}
+        ${mealsBlockHtml}
       </div>
     `;
     const listWrap = document.getElementById('dayListWrap');
@@ -492,7 +565,7 @@ function renderDayView() {
         ${assignedBar}
         <div class="flex-1 min-w-0 px-3 py-2.5" style="${assignedBar ? 'padding-left:0.75rem' : ''}">
           <div class="text-[11px] text-ink/50 font-medium">${timeLabel}</div>
-          <div class="font-serif text-base truncate text-ink">${escapeHtml(ev.title)}</div>
+          <div class="font-head text-base truncate text-ink">${escapeHtml(ev.title)}</div>
           ${ev.location ? `<div class="text-xs text-ink/60 mt-0.5">📍 ${escapeHtml(ev.location)}</div>` : ''}
         </div>
       `;
@@ -501,7 +574,7 @@ function renderDayView() {
     });
   } else {
   body.innerHTML = `
-    <div class="flex flex-col h-full w-full">
+    <div class="flex flex-col flex-1 min-h-0 w-full">
       <div class="flex px-4 pt-3">
         <div class="w-10 shrink-0 pt-0.5"><div class="cal-allday-label text-ink/40">${tk('cal.allDay')}</div></div>
         <div id="dayAllDayWrap" class="flex-1 min-w-0 flex flex-col gap-1.5"></div>
@@ -510,11 +583,7 @@ function renderDayView() {
         <div id="dayHourGutter" class="relative w-10 shrink-0">${buildHourGutterHtml(rangeStart, rangeEnd)}</div>
         <div id="dayTimeline" class="relative flex-1 min-w-0" style="background-image: repeating-linear-gradient(to bottom, rgba(37,35,31,0.08) 0, rgba(37,35,31,0.08) 1px, transparent 1px, transparent ${hourStepPercent}%);"></div>
       </div>
-      ${showInlineMeals ? `<div class="shrink-0 border-t border-ink/10 px-4 py-3">
-        <h3 class="text-xs uppercase tracking-wide text-ink/40 mb-2">${tk('cal.meals')}</h3>
-        <div id="dayMealsWrap" class="flex flex-row gap-2 mb-2"></div>
-        <button id="dayAddMealBtn" class="w-full py-2 rounded-lg border border-dashed border-ink/20 text-ink/40 text-xs hover:text-mustard hover:border-mustard transition">${tk('cal.addMeal')}</button>
-      </div>` : ''}
+      ${mealsBlockHtml}
     </div>
   `;
 
@@ -540,50 +609,31 @@ function renderDayView() {
     timeline.appendChild(hint);
   }
   timedEvents.forEach(ev => {
-    const width = 100 / ev._colCount;
-    const left = ev._col * width;
     const top = ev.fullDayFiller ? 0 : Math.min(Math.max((ev.startMin - rangeStart) / rangeSpan * 100, 0), 100);
     const bottom = ev.fullDayFiller ? 100 : Math.min(Math.max((ev.endMin - rangeStart) / rangeSpan * 100, 0), 100);
     const block = document.createElement('div');
     block.className = 'absolute rounded-lg px-2 py-1.5 text-xs text-ink overflow-hidden fade-in' + (matchesActiveMemberFilter(ev) ? '' : ' opacity-30');
     block.style.top = top + '%';
     block.style.height = Math.max(bottom - top, 3) + '%';
-    block.style.left = left + '%';
-    block.style.width = `calc(${width}% - 4px)`;
     const calColor = colorForCalendarEvent(ev);
-    block.style.backgroundColor = hexToRgba(calColor, ev._col % 2 === 1 ? 0.16 : 0.26);
+    block.style.backgroundColor = hexToRgba(calColor, ev._lvl % 2 === 1 ? 0.16 : 0.26);
     block.style.border = `1px solid ${hexToRgba(calColor, 0.55)}`;
+    // stacked layout since 1.190.0 (js/zeitleiste.js)
+    calStackApply(block, ev, 4, hexToRgba(calColor, ev._lvl % 2 === 1 ? 0.16 : 0.26), hexToRgba(calColor, 0.55));
     const assignedBar = assignedMembersBarHtml(ev);
     if (assignedBar) block.style.paddingLeft = '0.75rem';
-    block.innerHTML = assignedBar + `<div class="font-medium truncate">${escapeHtml(ev.title)}</div>`;
+    block.innerHTML = assignedBar + `<div class="cal-ev-txt font-medium truncate">${escapeHtml(ev.title)}</div>`;
     attachLongPress(block, () => ev);
     timeline.appendChild(block);
   });
+  calStackTexts(timeline);
   }
 
   if (showInlineMeals) {
-    const mealsWrap = document.getElementById('dayMealsWrap');
-    attachDayDropTarget(mealsWrap, dISO);
-    if (dayMeals.length === 0) mealsWrap.innerHTML = '<p class="text-sm text-ink/30 italic">' + tk('cal.noMealsPlanned') + '</p>';
-    dayMeals.forEach(p => {
-      const recipe = p.recipeId ? recipes.find(r => r.id === p.recipeId) : null;
-      const title = recipe ? recipe.title : (p.title || tk('common.untitled'));
-      const row = document.createElement('div');
-      row.className = 'group relative rounded-lg px-3 py-2 text-sm text-white flex flex-col items-start gap-0.5 fade-in bg-mustard cursor-grab active:cursor-grabbing flex-1 min-w-0';
-      row.title = mealTypeLabel(p.mealType, true);
-      row.innerHTML = `<span class="truncate w-full font-medium">${mealTypeIcon(p.mealType)} ${escapeHtml(title)}</span>
-        <button class="del-meal absolute top-1 right-1 w-5 h-5 rounded-full bg-white text-ink/70 text-xs grid place-items-center opacity-0 group-hover:opacity-100 transition" data-id="${p.id}">×</button>`;
-      attachMealDragSource(row, p.id);
-      mealsWrap.appendChild(row);
-    });
+    attachDayDropTarget(document.getElementById('dayMealsWrap'), dISO);
     document.getElementById('dayAddMealBtn').addEventListener('click', () => openMealModal(dISO, null));
   }
-  body.querySelectorAll('.del-meal').forEach(btn => btn.addEventListener('click', () => {
-    mealPlan = mealPlan.filter(p => p.id !== btn.dataset.id);
-    saveMealPlan();
-    renderCalendar();
-    if (currentView === 'uebersicht') renderRecipesForCurrentView();
-  }));
+  calWireMeals(body);
 }
 
 function renderMonthGrid() {
@@ -594,6 +644,12 @@ function renderMonthGrid() {
   document.getElementById('periodLabel').textContent = base.toLocaleDateString(sysLocale(), { month: 'long', year: 'numeric' });
 
   const todayISO = isoDate(new Date());
+  // timeline / split view (since 1.187.0, js/kalenderbahnen.js): every day of the month, people as rows or columns
+  if (dayViewDisplayMode === 'rows' || dayViewDisplayMode === 'split') {
+    const n = new Date(year, monthIndex + 1, 0).getDate();
+    clnRenderWeek([...Array(n)].map((_, i) => new Date(year, monthIndex, i + 1)), todayISO, { month: true });
+    return;
+  }
   const cells = monthGridDays(year, monthIndex);
   const weekdayLabels = calWeekdayLabels('short');
   const mobileMonth = isMobile();
@@ -612,7 +668,7 @@ function renderMonthGrid() {
           .sort(calListCompare);
         const shown = dayEvents.slice(0, mobileMonth ? 4 : 2);
         const more = dayEvents.length - shown.length;
-        const hasMeals = mealPlan.some(p => p.date === dISO);
+        const hasMeals = calShowMeals() && mealPlan.some(p => p.date === dISO);
         return `<button class="month-cell text-left p-1.5 bg-paper hover:bg-pine/5 transition flex flex-col gap-1 min-h-[76px]${mobileMonth ? ' cal-month-cell-m' : ''} ${inMonth ? '' : 'opacity-35'}" data-day="${dISO}">
           <span class="text-xs flex items-center justify-between">
             <span class="${isToday ? 'inline-flex w-5 h-5 rounded-full bg-pine text-white items-center justify-center' : ''}">${d.getDate()}</span>
@@ -631,6 +687,30 @@ function renderMonthGrid() {
   });
 }
 
+// Marks of the add-ons for the year view (interface 9, "calendar.yearMarks"): { iso: { fill: [colours], dots: [colours] } }.
+// Only colours #rrggbb are taken; at most 6 parts of the circle and 3 dots per day.
+function calYearMarks(year) {
+  const out = {};
+  const ok = (c) => /^#[0-9a-fA-F]{6}$/.test(String(c || ''));
+  let all = [];
+  try { all = typeof paCallAll === 'function' ? paCallAll('calendar.yearMarks', year) : []; } catch (e) { all = []; }
+  (all || []).forEach(m => {
+    if (!m || typeof m !== 'object') return;
+    Object.keys(m).forEach(iso => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !m[iso] || typeof m[iso] !== 'object') return;
+      const o = out[iso] || (out[iso] = { fill: [], dots: [] });
+      if (Array.isArray(m[iso].fill)) m[iso].fill.filter(ok).forEach(c => { if (o.fill.length < 6) o.fill.push(c); });
+      if (Array.isArray(m[iso].dots)) m[iso].dots.filter(ok).forEach(c => { if (o.dots.length < 3) o.dots.push(c); });
+    });
+  });
+  return out;
+}
+// one colour: plain; several: equal slices of a circle
+function calPie(cols) {
+  if (cols.length === 1) return cols[0];
+  const step = 100 / cols.length;
+  return 'conic-gradient(' + cols.map((c, i) => c + ' ' + (i * step).toFixed(2) + '% ' + ((i + 1) * step).toFixed(2) + '%').join(', ') + ')';
+}
 function renderYearGrid() {
   const base = new Date();
   base.setFullYear(base.getFullYear() + yearOffset);
@@ -641,13 +721,15 @@ function renderYearGrid() {
   const weekdayLabels = calWeekdayLabels('narrow');
 
   const body = document.getElementById('calendarBody');
+  const marks = calYearMarks(year);
+  const meals = calShowMeals();
   body.innerHTML = `<div class="${isMobile() ? 'grid grid-cols-2 gap-2 p-2' : 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4'}">${
     [...Array(12)].map((_, monthIndex) => {
       const cells = monthGridDays(year, monthIndex);
       const monthLabel = new Date(year, monthIndex, 1).toLocaleDateString(sysLocale(), { month: 'long' });
       return `
         <div class="rounded-xl border border-ink/10 bg-white p-3">
-          <button class="year-month-label font-serif text-sm mb-2 hover:text-pine transition" data-month="${monthIndex}">${monthLabel}</button>
+          <button class="year-month-label font-head text-sm mb-2 hover:text-pine transition" data-month="${monthIndex}">${monthLabel}</button>
           <div class="grid grid-cols-7 gap-[2px] text-center text-[9px] text-ink/30 mb-1">
             ${weekdayLabels.map(l => `<div>${l}</div>`).join('')}
           </div>
@@ -656,7 +738,16 @@ function renderYearGrid() {
               const dISO = isoDate(d);
               const inMonth = d.getMonth() === monthIndex;
               const isToday = dISO === todayISO;
-              const hasItems = events.some(e => e.date === dISO) || mealPlan.some(p => p.date === dISO);
+              const hasItems = events.some(e => e.date === dISO) || (meals && mealPlan.some(p => p.date === dISO));
+              const mk = inMonth ? marks[dISO] : null;
+              if (mk && (mk.fill.length || mk.dots.length)) {
+                // marks of an add-on (since 1.189.0): round background in the colours, dots under the number
+                const fill = mk.fill.length ? `background:${calPie(mk.fill)};color:#fff;` : '';
+                return `<button class="year-day cal-ymark text-[10px] w-full aspect-square grid place-items-center relative${mk.fill.length ? ' is-filled' : ''}${isToday ? ' is-today' : ''}" style="${fill}" data-day="${dISO}">
+                  <span class="cal-ymark-n">${d.getDate()}</span>
+                  ${mk.dots.length ? `<span class="cal-ydots">${mk.dots.map(c => `<i style="background:${c}"></i>`).join('')}</span>` : ''}
+                </button>`;
+              }
               return `<button class="year-day text-[10px] w-full aspect-square rounded grid place-items-center relative ${inMonth ? 'text-ink/70 hover:bg-pine/10' : 'text-ink/20'} ${isToday ? 'bg-pine text-white' : ''}" data-day="${dISO}">
                 ${d.getDate()}
                 ${hasItems && !isToday ? '<span class="absolute bottom-0.5 w-1 h-1 rounded-full bg-mustard"></span>' : ''}
@@ -696,16 +787,16 @@ document.querySelectorAll('.mode-btn').forEach(btn => {
 });
 document.getElementById('prevPeriod').addEventListener('click', () => {
   if (calendarMode === 'day') dayOffset--;
-  else if (currentView === 'termine' && calendarMode === 'month') monthOffset--;
-  else if (currentView === 'termine' && calendarMode === 'year') yearOffset--;
+  else if (calIsEventsPage() && calendarMode === 'month') monthOffset--;
+  else if (calIsEventsPage() && calendarMode === 'year') yearOffset--;
   else weekOffset--;
   renderCalendar();
   if (currentView === 'uebersicht') renderRecipesForCurrentView();
 });
 document.getElementById('nextPeriod').addEventListener('click', () => {
   if (calendarMode === 'day') dayOffset++;
-  else if (currentView === 'termine' && calendarMode === 'month') monthOffset++;
-  else if (currentView === 'termine' && calendarMode === 'year') yearOffset++;
+  else if (calIsEventsPage() && calendarMode === 'month') monthOffset++;
+  else if (calIsEventsPage() && calendarMode === 'year') yearOffset++;
   else weekOffset++;
   renderCalendar();
   if (currentView === 'uebersicht') renderRecipesForCurrentView();

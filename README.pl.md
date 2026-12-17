@@ -64,7 +64,7 @@ Zawsze przy tobie: pinn. instaluje się na każdym iPhonie i telefonie z Android
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Strona główna ze skrótami, członkami rodziny, tablicą i planem tygodnia" width="240"></a><br><sub><b>Przegląd</b> – twój dzień w skrócie</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Kalendarz rodzinny w widoku dnia z terminami i posiłkami" width="240"></a><br><sub><b>Kalendarz</b> – iCloud i Google w jednym widoku</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Kalendarz rodzinny w widoku dnia z terminami i posiłkami" width="240"></a><br><sub><b>Kalendarz</b> – iCloud, Google i CalDAV w jednym widoku</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Czat rodzinny z wiadomością, udostępnioną lokalizacją i wiadomością głosową" width="240"></a><br><sub><b>Czat</b> – szyfrowany end-to-end, z wiadomościami głosowymi i lokalizacją</sub></td>
   </tr>
   <tr>
@@ -106,16 +106,16 @@ Dotknij obrazu, aby otworzyć go w pełnym rozmiarze.
 
 ## Co potrafi pinn.
 
-- 📅 **Kalendarz** – wspólny kalendarz rodzinny, połączenie z iCloud i Google, święta państwowe i ferie szkolne. Głosowanie nad terminem: zaproponuj kilka terminów, każdy profil odpowiada Tak / Nie / Może, a wybrany termin trafia do kalendarza.
+- 📅 **Kalendarz** – wspólny kalendarz rodzinny, połączenie z iCloud, Google i własnym serwerem CalDAV (Baïkal, Nextcloud …), święta państwowe i ferie szkolne. Głosowanie nad terminem: zaproponuj kilka terminów, każdy profil odpowiada Tak / Nie / Może, a wybrany termin trafia do kalendarza. Widoki: kalendarz, lista, oś czasu (wiersz na osobę) i widok dzielony (kolumna na osobę) – z linią bieżącej godziny i „Następnie”.
 - ✅ **Zadania i obowiązki domowe** – zadania, kolejność dyżurów, odpady, sprzątanie, „Kto ile robi?”. Lista pożyczek notuje, kto co od kogo ma (współlokatorzy lub osoby trzecie), z powiadomieniami push, dopóki rzecz nie wróci.
 - 🍽️ **Posiłki** – tygodniowy plan posiłków, import przepisów, spiżarnia ze skanerem, lista zakupów. E-paragony (PDF) odhaczają listę, uzupełniają zapasy i trafiają do finansów. Tryb gotowania z minutnikami i głosem, oceny, notatki, ostrzeżenia o alergiach, cena za porcję, kolekcje, druk.
 - 💶 **Finanse** – wydatki, budżet, kasy z rozliczeniami, umowy z terminami wypowiedzenia, kieszonkowe. Wyciągi bankowe można importować jako CSV: przychody i wydatki są rozpoznawane i kategoryzowane automatycznie; podobne, już wpisane operacje (ta sama kwota w ciągu 7 dni) są pokazywane do zaimportowania lub pominięcia, a można też wybrać okres z pliku.
 - 👨‍👩‍👧 **Rodzina** – karty awaryjne, lokalizacja, SOS, „Wracam do domu”, zwierzęta domowe, szkoła i opieka
 - 🏠 **Dom i pojazdy** – odczyty liczników, koszty, remonty, samochody z paliwem i przeglądami, inteligentny dom
-- 🎙️ **Sterowanie głosem** – „Hey Siri, pinn”: dodaj do listy zakupów, przeczytaj na głos, utwórz zadanie, posłuchaj dzisiejszego planu (gdy aplikacja jest po polsku, Siri na razie odpowiada po angielsku)
-- 💬 **Czat** – czat rodzinny i prywatny, szyfrowany end-to-end, z powiadomieniami push i potwierdzeniem odczytu
+- 🎙️ **Sterowanie głosem** 🔌 – „Hey Siri, pinn”: dodaj do listy zakupów, przeczytaj na głos, utwórz zadanie, posłuchaj dzisiejszego planu (gdy aplikacja jest po polsku, Siri na razie odpowiada po angielsku)
+- 💬 **Czat** 🔌 – czat rodzinny i prywatny, szyfrowany end-to-end, z powiadomieniami push i potwierdzeniem odczytu
 - 🔔 **Powiadomienia** – osobiste powiadomienia push na iPhonie, iPadzie i Androidzie oraz dzwonek powiadomień ze wszystkimi zmianami w rodzinie
-- 🔌 **Dodatki** – dodatkowe funkcje, które włączasz w Ustawienia → Dodatki. Administratorzy wybierają dla całej instalacji; dodatki pobierają się sprawdzone z GitHuba, mogą same się aktualizować, a przy wyłączaniu pinn. pyta, czy dane zostają, czy mają zostać usunięte (wcześniej kopia zapasowa). Tablica, czat, podsumowanie roku, sterowanie głosem i widżety, szkoła i przedszkole, zwierzęta, pojazdy, lokalizacja, pożyczki, głosowanie nad terminem, strona dla dzieci z gwiazdkami, zdrowie, dom, bezpieczeństwo oraz niemowlę też są dodatkami – wyłącz to, czego nie potrzebujesz. Chcesz napisać własny? → [przewodnik po dodatkach](addons/README.md) (po angielsku)
+- 🔌 **Dodatki** – dodatkowe funkcje, które włączasz w Ustawienia → Dodatki. Administratorzy wybierają dla całej instalacji; dodatki pobierają się sprawdzone z GitHuba, mogą same się aktualizować, a przy wyłączaniu pinn. pyta, czy dane zostają, czy mają zostać usunięte (wcześniej kopia zapasowa). Tablica, czat, podsumowanie roku, sterowanie głosem i widżety, szkoła i przedszkole, zwierzęta, pojazdy, lokalizacja, pożyczki, głosowanie nad terminem, strona dla dzieci z gwiazdkami, zdrowie, dom, bezpieczeństwo, grafik dyżurów, niemowlę oraz Home Assistant też są dodatkami – wyłącz to, czego nie potrzebujesz. Chcesz napisać własny? → [przewodnik po dodatkach](addons/README.md) (po angielsku)
 - 🔒 Poszczególne menu można zablokować przez Face ID, odcisk palca lub PIN.
 
 pinn. mówi w językach: **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi i 🇭🇺 Magyar**; dostosowuje walutę i numery alarmowe do twojego regionu i przełącza się między określeniami **rodzina** i **wspólne mieszkanie**. Jeden serwer może obsługiwać wiele rodzin, każdą z własnymi administratorami.

@@ -64,7 +64,7 @@ Alltid med deg: pinn. installeres på hver iPhone og Android-telefon som en ekte
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Startside med snarveier, familiemedlemmer, oppslagstavle og ukeplan" width="240"></a><br><sub><b>Hjem</b> – dagen med et enkelt blikk</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Familiekalender i dagsvisning med avtaler og måltider" width="240"></a><br><sub><b>Kalender</b> – iCloud og Google i én visning</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Familiekalender i dagsvisning med avtaler og måltider" width="240"></a><br><sub><b>Kalender</b> – iCloud, Google og CalDAV i én visning</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Familiechat med melding, delt posisjon og talemelding" width="240"></a><br><sub><b>Chat</b> – ende-til-ende-kryptert, med talemeldinger og posisjon</sub></td>
   </tr>
   <tr>
@@ -106,16 +106,16 @@ Trykk på et bilde for å åpne det i full størrelse.
 
 ## Hva pinn. kan
 
-- 📅 **Kalender** – felles familiekalender, tilkobling til iCloud og Google, helligdager og skoleferier. Datoavstemninger: foreslå flere datoer, hver profil svarer Ja / Nei / Kanskje, og vinnerdatoen blir en kalenderoppføring.
+- 📅 **Kalender** – felles familiekalender, tilkobling til iCloud, Google og egen CalDAV-server (Baïkal, Nextcloud …), helligdager og skoleferier. Datoavstemninger: foreslå flere datoer, hver profil svarer Ja / Nei / Kanskje, og vinnerdatoen blir en kalenderoppføring. Visninger: kalender, liste, tidslinje (én rad per person) og delt visning (én kolonne per person) – med en linje for klokkeslettet nå og «Neste».
 - ✅ **Oppgaver og husholdning** – oppgaver, rotasjon, søppel, rengjøring, «Hvem gjør hvor mye?». En utlånsliste noterer hvem som har hva av hvem (samboere eller andre), med push-påminnelser til det er tilbake.
 - 🍽️ **Måltider** – ukemeny, oppskriftsimport, spiskammer med skanner, handleliste. E-kvitteringer (PDF) krysser av listen, fyller på lageret og føres i økonomien. Matlagingsmodus med tidtakere og stemme, vurderinger, notater, allergivarsler, pris per porsjon, samlinger, utskrift.
 - 💶 **Økonomi** – utgifter, budsjett, kasser med oppgjør, kontrakter med oppsigelsesfrister, lommepenger. Kontoutskrifter kan importeres som CSV: inntekter og utgifter gjenkjennes og kategoriseres automatisk; lignende eksisterende posteringer (samme beløp innen 7 dager) vises slik at du kan importere eller ignorere dem, og du kan velge en periode fra filen.
 - 👨‍👩‍👧 **Familie** – nødkort, posisjon, SOS, «På vei hjem», kjæledyr, skole og barnehage
 - 🏠 **Hjem og kjøretøy** – måleravlesninger, kostnader, feil og mangler, biler med drivstoff og EU-kontroll, smarthjem
-- 🎙️ **Stemmestyring** – «Hei Siri, pinn»: sett noe på handlelisten, les den opp, opprett oppgaver, hør dagens program (Siri svarer foreløpig på engelsk)
-- 💬 **Chat** – familie- og privatchat med ende-til-ende-kryptering, push-varsler og lesebekreftelser
+- 🎙️ **Stemmestyring** 🔌 – «Hei Siri, pinn»: sett noe på handlelisten, les den opp, opprett oppgaver, hør dagens program (Siri svarer foreløpig på engelsk)
+- 💬 **Chat** 🔌 – familie- og privatchat med ende-til-ende-kryptering, push-varsler og lesebekreftelser
 - 🔔 **Varsler** – personlige push-varsler på iPhone, iPad og Android samt en klokke som samler alle endringer i familien
-- 🔌 **Tillegg** – ekstra funksjoner du slår på under Innstillinger → Tillegg. Administratorer velger for hele installasjonen; tillegg lastes ned kontrollert fra GitHub, kan holde seg oppdatert selv, og når du slår et av, spør pinn. om dataene skal bli eller slettes (først med sikkerhetskopi). Også oppslagstavle, chat, året som var, stemmestyring og widgeter, skole og barnehage, kjæledyr, kjøretøy, posisjon, utlån, datoavstemning, barneside og stjerner, helse, hjem, sikkerhet og baby er tillegg – slå av det du ikke trenger. Vil du lage et selv? → [veiledning for tillegg](addons/README.md) (på engelsk)
+- 🔌 **Tillegg** – ekstra funksjoner du slår på under Innstillinger → Tillegg. Administratorer velger for hele installasjonen; tillegg lastes ned kontrollert fra GitHub, kan holde seg oppdatert selv, og når du slår et av, spør pinn. om dataene skal bli eller slettes (først med sikkerhetskopi). Også oppslagstavle, chat, året som var, stemmestyring og widgeter, skole og barnehage, kjæledyr, kjøretøy, posisjon, utlån, datoavstemning, barneside og stjerner, helse, hjem, sikkerhet, vaktplan, baby og Home Assistant er tillegg – slå av det du ikke trenger. Vil du lage et selv? → [veiledning for tillegg](addons/README.md) (på engelsk)
 - 🔒 Enkeltmenyer kan låses med Face ID, fingeravtrykk eller PIN.
 
 pinn. snakker **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi og 🇭🇺 Magyar**, tilpasser valuta og nødnumre til regionen din og bytter mellom begrepene **familie** og **husstand**. Én server kan rumme flere familier, hver med egne administratorer.

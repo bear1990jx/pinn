@@ -14,8 +14,9 @@ const modalOpenSnapshots = {};
 function snapshotModalFields(modalId) {
   const modal = document.getElementById(modalId);
   if (!modal) return '';
-  const els = modal.querySelectorAll('input, textarea, select');
-  return Array.from(els).map(el => {
+  // parts marked data-snap-skip keep their own state (e.g. the date polls inside the event window, since 1.185.1)
+  const els = Array.from(modal.querySelectorAll('input, textarea, select')).filter(el => !el.closest('[data-snap-skip]'));
+  return els.map(el => {
     if (el.type === 'checkbox' || el.type === 'radio') return el.checked ? '1' : '0';
     return el.value;
   }).join('§');
@@ -26,7 +27,13 @@ function armModalSnapshot(modalId) {
   modalOpenSnapshots[modalId] = snapshotModalFields(modalId);
 }
 function isModalDirty(modalId) {
-  return snapshotModalFields(modalId) !== modalOpenSnapshots[modalId];
+  if (snapshotModalFields(modalId) !== modalOpenSnapshots[modalId]) return true;
+  // parts with their own state (data-snap-skip) may tell whether they hold unsaved entries: el.pinnIsDirty() (since 1.186.0,
+  // e.g. a half filled date poll inside the event window)
+  const modal = document.getElementById(modalId);
+  return !!modal && Array.from(modal.querySelectorAll('[data-snap-skip]')).some(el => {
+    try { return typeof el.pinnIsDirty === 'function' && !el.classList.contains('hidden') && !!el.pinnIsDirty(); } catch (e) { return false; }
+  });
 }
 // Tries to close a modal - asks first if something has changed since it was opened.
 function attemptCloseModal(modalId, closeFn) {
@@ -54,6 +61,7 @@ function isPopupOverlay(el) {
     && el.id !== 'appRoot' && !el.classList.contains('hidden');
 }
 function resetPopupScroll(overlay) {
+  if (overlay.hasAttribute('data-keep-scroll')) return; // e.g. the time wheel (js/zeitrad.js) keeps its own positions
   if (overlay.scrollTop) overlay.scrollTop = 0;
   overlay.querySelectorAll('*').forEach(el => { if (el.scrollTop) el.scrollTop = 0; });
 }

@@ -64,7 +64,7 @@ Aina mukanasi: pinn. asentuu jokaiseen iPhoneen ja Android-puhelimeen oikeana so
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Etusivu, jossa pikakuvakkeet, perheenjäsenet, ilmoitustaulu ja viikon suunnitelma" width="240"></a><br><sub><b>Koti</b> – päivä yhdellä silmäyksellä</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Perheen kalenteri päivänäkymässä tapaamisineen ja aterioineen" width="240"></a><br><sub><b>Kalenteri</b> – iCloud ja Google samassa näkymässä</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Perheen kalenteri päivänäkymässä tapaamisineen ja aterioineen" width="240"></a><br><sub><b>Kalenteri</b> – iCloud, Google ja CalDAV samassa näkymässä</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Perhechat viestin, jaetun sijainnin ja ääniviestin kanssa" width="240"></a><br><sub><b>Chat</b> – päästä päähän salattu, ääniviestein ja sijainnein</sub></td>
   </tr>
   <tr>
@@ -106,16 +106,16 @@ Napauta kuvaa avataksesi sen täysikokoisena.
 
 ## Mitä pinn. osaa
 
-- 📅 **Kalenteri** – yhteinen perhekalenteri, iCloud- ja Google-yhteys, pyhäpäivät ja koululomat. Päivämääräkyselyt: ehdota useita päiviä, jokainen profiili vastaa Kyllä / Ei / Ehkä, ja voittanut päivä tulee kalenterimerkinnäksi.
+- 📅 **Kalenteri** – yhteinen perhekalenteri, iCloud-, Google- ja oma CalDAV-yhteys (Baïkal, Nextcloud …), pyhäpäivät ja koululomat. Päivämääräkyselyt: ehdota useita päiviä, jokainen profiili vastaa Kyllä / Ei / Ehkä, ja voittanut päivä tulee kalenterimerkinnäksi. Näkymät: kalenteri, lista, aikajana (rivi henkilöä kohden) ja jaettu näkymä (sarake henkilöä kohden) – nykyisen ajan viivalla ja ”Seuraavaksi”.
 - ✅ **Tehtävät ja kotityöt** – tehtävät, vuorottelu, jäte, siivous, ”Kuka tekee paljonko?”. Lainalista kirjaa, kuka on lainannut mitä keneltä (kämppikset tai ulkopuoliset), ja muistuttaa push-ilmoituksin, kunnes tavara on palautettu.
 - 🍽️ **Ateriat** – viikon ruokalista, reseptien tuonti, ruokakomero skannerilla, ostoslista. Sähköiset kuitit (PDF) merkitsevät ostokset, täydentävät varaston ja kirjautuvat raha-asioihin. Kokkaustila ajastimilla ja puheella, arviot, muistiinpanot, allergiavaroitukset, annoshinta, kokoelmat, tulostus.
 - 💶 **Talous** – menot, budjetti, kassat tilityksineen, sopimukset irtisanomisaikoineen, viikkorahat. Tiliotteet voi tuoda CSV-tiedostona: tulot ja menot tunnistetaan ja luokitellaan automaattisesti; jo kirjatut samankaltaiset tapahtumat (sama summa 7 päivän sisällä) näytetään, jotta voit tuoda tai ohittaa ne, ja tiedostosta voi valita ajanjakson.
 - 👨‍👩‍👧 **Perhe** – hätäkortit, sijainti, SOS, ”Matkalla kotiin”, lemmikit, koulu ja päiväkoti
 - 🏠 **Koti ja ajoneuvot** – mittarilukemat, kustannukset, viat ja puutteet, autot polttoaineineen ja katsastuksineen, älykoti
-- 🎙️ **Äänohjaus** – ”Hei Siri, pinn”: lisää jotain ostoslistalle, lue lista ääneen, luo tehtäviä, kuule päivän ohjelma (Siri vastaa toistaiseksi englanniksi)
-- 💬 **Chat** – perhe- ja yksityischat päästä päähän salattuna, push-ilmoituksin ja lukukuittauksin
+- 🎙️ **Äänohjaus** 🔌 – ”Hei Siri, pinn”: lisää jotain ostoslistalle, lue lista ääneen, luo tehtäviä, kuule päivän ohjelma (Siri vastaa toistaiseksi englanniksi)
+- 💬 **Chat** 🔌 – perhe- ja yksityischat päästä päähän salattuna, push-ilmoituksin ja lukukuittauksin
 - 🔔 **Ilmoitukset** – henkilökohtaiset push-ilmoitukset iPhonella, iPadilla ja Androidilla sekä kello, joka kokoaa kaikki perheen muutokset
-- 🔌 **Lisäosat** – lisätoimintoja, jotka otat käyttöön kohdassa Asetukset → Lisäosat. Ylläpitäjät valitsevat koko asennukselle; lisäosat ladataan tarkistettuina GitHubista, ne voivat päivittyä itse, ja poiskytkettäessä pinn. kysyy, jäävätkö tiedot vai poistetaanko ne (ensin varmuuskopio). Myös ilmoitustaulu, chat, vuoden kooste, puheohjaus ja widgetit, koulu ja päiväkoti, lemmikit, ajoneuvot, sijainti, lainat, päivämääräkyselyt, lastensivu ja tähdet, terveys, koti, turvallisuus sekä vauva ovat lisäosia – kytke pois se, mitä et tarvitse. Haluatko tehdä oman? → [lisäosaopas](addons/README.md) (englanniksi)
+- 🔌 **Lisäosat** – lisätoimintoja, jotka otat käyttöön kohdassa Asetukset → Lisäosat. Ylläpitäjät valitsevat koko asennukselle; lisäosat ladataan tarkistettuina GitHubista, ne voivat päivittyä itse, ja poiskytkettäessä pinn. kysyy, jäävätkö tiedot vai poistetaanko ne (ensin varmuuskopio). Myös ilmoitustaulu, chat, vuoden kooste, puheohjaus ja widgetit, koulu ja päiväkoti, lemmikit, ajoneuvot, sijainti, lainat, päivämääräkyselyt, lastensivu ja tähdet, terveys, koti, turvallisuus, vuorolista, vauva sekä Home Assistant ovat lisäosia – kytke pois se, mitä et tarvitse. Haluatko tehdä oman? → [lisäosaopas](addons/README.md) (englanniksi)
 - 🔒 Yksittäiset valikot voi lukita Face ID:llä, sormenjäljellä tai PIN-koodilla.
 
 pinn. puhuu **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi ja 🇭🇺 Magyar**, mukauttaa valuutan ja hätänumerot alueellesi ja vaihtaa käsitteiden **perhe** ja **kotitalous** välillä. Yksi palvelin voi sisältää useita perheitä, joilla kullakin on omat ylläpitäjänsä.

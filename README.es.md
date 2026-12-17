@@ -74,7 +74,7 @@ Siempre contigo: pinn. se instala en cada iPhone y móvil Android como una app n
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Página de inicio con accesos directos, miembros de la familia, tablón y plan de la semana" width="240"></a><br><sub><b>Resumen</b> – tu día de un vistazo</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Calendario familiar en vista de día con citas y comidas" width="240"></a><br><sub><b>Calendario</b> – iCloud y Google en una sola vista</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Calendario familiar en vista de día con citas y comidas" width="240"></a><br><sub><b>Calendario</b> – iCloud, Google y CalDAV en una sola vista</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Chat familiar con un mensaje, una ubicación compartida y un mensaje de voz" width="240"></a><br><sub><b>Chat</b> – cifrado de extremo a extremo, con mensajes de voz y ubicación</sub></td>
   </tr>
   <tr>
@@ -118,22 +118,22 @@ Pulsa cualquier imagen para verla en tamaño completo.
 
 | | |
 |---|---|
-| 📅 **Calendario** | Calendarios de iCloud y Google por persona, privados o compartidos con la familia. Festivos, vacaciones escolares, días de recogida de basura y cumpleaños de tus contactos aparecen automáticamente. Votaciones de fecha: propón varias fechas, cada perfil responde Sí / No / Quizá y la fecha ganadora pasa al calendario. |
+| 📅 **Calendario** | Calendarios de iCloud, Google y CalDAV propio (Baïkal, Radicale, Nextcloud …) por persona, privados o compartidos con la familia. Festivos, vacaciones escolares, días de recogida de basura y cumpleaños de tus contactos aparecen automáticamente. Votaciones de fecha: propón varias fechas, cada perfil responde Sí / No / Quizá y la fecha ganadora pasa al calendario. Vistas: calendario, lista, línea de tiempo (una fila por persona) y vista dividida (una columna por persona), con una línea de la hora actual y «A continuación». |
 | 🍝 **Comidas y recetas** | Planifica la semana y manda los ingredientes directamente a la lista de la compra. Importa recetas desde texto, PDF, fotos o un enlace – opcionalmente con IA. Comparte tus recetas favoritas con otras familias de tu servidor. Modo cocina paso a paso con temporizadores y control por voz, valoraciones por persona, notas, dietas y alergias, precio por ración según tus tickets electrónicos, colecciones, sobras, impresión y archivos de receta. |
 | 🛒 **Listas** | Listas de la compra por tienda, una despensa que rellena la lista cuando algo se acaba, listas de equipaje a partir de plantillas (vacaciones, bolsa del hospital, fiesta), listas de regalos y de deseos con un planificador «quién regala qué» que quien recibe nunca ve. Una lista de préstamos anota quién tiene qué de quién (compañeros de piso o terceros), con avisos push hasta que vuelva. Los tickets electrónicos (PDF de REWE, dm y otros) marcan la lista, llenan la despensa y registran la compra en Finanzas; los puntos de bonificación quedan solo en la nota. |
 | ✅ **Tareas y hogar** | Tareas con recordatorios push, planes de limpieza y cubos de basura – y una página infantil con rutinas animadas que solo muestra lo que toca a esa hora del día. |
 | 💶 **Finanzas** | Cajas compartidas o privadas, presupuesto del hogar, ahorro y depósitos con ETF y acciones, paga, pagos periódicos y contratos con recordatorio de cancelación. Los pisos compartidos reparten gastos y ven quién debe a quién. Los extractos bancarios se pueden importar como CSV: ingresos y gastos se reconocen y categorizan solos; los movimientos parecidos ya existentes (mismo importe en 7 días) se muestran para importarlos o ignorarlos, y se puede elegir un período del archivo. |
 | 📄 **Documentos y vehículos** | Tiques y garantías, documentos de identidad con aviso de caducidad. Coches y bicis con fechas de ITV, cambio de neumáticos, consumo y coste total. |
-| 🏡 **Casa** | Para inquilinos, propietarios y arrendadores: contrato de alquiler o de compra, préstamo, desperfectos con fotos, tiques, plan de reformas, lecturas de contadores con previsión, llaves e ingresos de alquiler de pisos, casas y garajes alquilados. Jardín y plantas con un plan de riego que sabe cuándo ha llovido. |
+| 🏡 **Casa** 🔌 | Para inquilinos, propietarios y arrendadores: contrato de alquiler o de compra, préstamo, desperfectos con fotos, tiques, plan de reformas, lecturas de contadores con previsión, llaves e ingresos de alquiler de pisos, casas y garajes alquilados. Jardín y plantas con un plan de riego que sabe cuándo ha llovido. |
 | 📍 **Familia y ubicación** | Comparte tu ubicación directamente desde pinn. – una vez o durante un tiempo elegido – y en segundo plano con la app gratuita Traccar Client (envía directamente a pinn., sin servidor adicional). Además, un modo «de camino a casa», una alerta SOS con posición y números de emergencia, fichas de emergencia y avisos de llegada a lugares. |
-| 🎒 **Colegio y guardería** | Por niño: horario (escríbelo o hazle una foto – la IA lo rellena), llevar y recoger, deberes en la página infantil, circulares con plazos que se convierten en recordatorios y días de cierre directamente en el calendario. |
-| 🐾 **Mascotas** | Perfiles para perros, gatos, conejos y demás, con horas de comida para marcar, paseos, turnos de «a quién le toca», vacunas y desparasitaciones con recordatorio push, gráfica de peso, veterinario y urgencias veterinarias, una ficha para cuidadores para compartir y un cartel imprimible de «se busca» y un aviso para rellenar el comedero automático. |
+| 🎒 **Colegio y guardería** 🔌 | Por niño: horario (escríbelo o hazle una foto – la IA lo rellena), llevar y recoger, deberes en la página infantil, circulares con plazos que se convierten en recordatorios y días de cierre directamente en el calendario. |
+| 🐾 **Mascotas** 🔌 | Perfiles para perros, gatos, conejos y demás, con horas de comida para marcar, paseos, turnos de «a quién le toca», vacunas y desparasitaciones con recordatorio push, gráfica de peso, veterinario y urgencias veterinarias, una ficha para cuidadores para compartir y un cartel imprimible de «se busca» y un aviso para rellenar el comedero automático. |
 | 🌦️ **Tiempo y vacaciones** | Toca el tiempo (una tarjeta en el móvil, arriba junto a la fecha y la hora en iPad y ordenador) para ver 14 días con detalles de cada día. Las listas de equipaje con destino y fechas muestran el tiempo de las vacaciones – previsión o valores típicos – y sugieren qué llevar. |
 | 🏠 **Casa inteligente** | Lanza Atajos de Apple o acciones de Home Assistant desde una tarea – el robot aspirador limpia la cocina cuando toca la tarea, el robot cortacésped y el riego siguen el plan del jardín y el comedero avisa cuando se vacía. |
-| 🎙️ **Control por voz** | «Oye Siri, pinn»: añade a la lista de la compra, que te la lea, crea tareas y escucha lo que hay hoy – también en Android. |
-| 💬 **Chat** | Chat familiar y privado con cifrado de extremo a extremo, push, marcas de lectura y respuestas. |
+| 🎙️ **Control por voz** 🔌 | «Oye Siri, pinn»: añade a la lista de la compra, que te la lea, crea tareas y escucha lo que hay hoy – también en Android. |
+| 💬 **Chat** 🔌 | Chat familiar y privado con cifrado de extremo a extremo, push, marcas de lectura y respuestas. |
 | 🔔 **Notificaciones** | Mensajes push personales en iPhone, iPad y Android, y una campana que recoge todos los cambios de la familia. |
-| 🔌 **Complementos** | Funciones extra que activas en Ajustes → Complementos. Los administradores eligen para toda la instalación; los complementos se descargan verificados desde GitHub, pueden actualizarse solos y, al desactivarlos, pinn. pregunta si los datos se quedan o se borran (antes con copia de seguridad). El tablón, el chat, el resumen del año, el control por voz y widgets, escuela y guardería, las mascotas, los vehículos, la ubicación, los préstamos, las votaciones de fecha, la página infantil con estrellas, la salud, la casa, la seguridad y el bebé también son complementos: desactiva lo que no necesites. ¿Quieres crear uno? → [guía de complementos](addons/README.md) (en inglés) |
+| 🔌 **Complementos** | Funciones extra que activas en Ajustes → Complementos. Los administradores eligen para toda la instalación; los complementos se descargan verificados desde GitHub, pueden actualizarse solos y, al desactivarlos, pinn. pregunta si los datos se quedan o se borran (antes con copia de seguridad). El tablón, el chat, el resumen del año, el control por voz y widgets, escuela y guardería, las mascotas, los vehículos, la ubicación, los préstamos, las votaciones de fecha, la página infantil con estrellas, la salud, la casa, la seguridad, los turnos, el bebé y Home Assistant también son complementos: desactiva lo que no necesites. ¿Quieres crear uno? → [guía de complementos](addons/README.md) (en inglés) |
 | 🧩 **Todo lo demás** | Tablón familiar con notas movibles, búsqueda global, modo sin conexión con sincronización automática, modo oscuro, panel para iPad con PIN por perfil, cuenta de invitado, control parental. Cada menú se puede bloquear con Face ID, huella o PIN. |
 
 pinn. habla **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi y 🇭🇺 Magyar**, adapta la moneda y los números de emergencia a tu región y cambia entre los términos **familia** y **piso compartido**. Un servidor puede alojar varias familias, cada una con sus propios administradores.
@@ -217,7 +217,7 @@ pinn. se creó para datos que nunca darías a un servicio en la nube: extractos 
 - **Todos los datos están en tu NAS** en una única base de datos PocketBase. No existe un servidor de pinn. ni telemetría.
 - **Ningún script de servidores de terceros.** Todo el código y las bibliotecas se sirven desde tu NAS.
 - **Las notificaciones push no llevan contenido.** Apple, Google y Mozilla solo entregan una señal vacía para despertar el dispositivo; este recoge el mensaje de tu NAS.
-- **Las contraseñas de iCloud y Google** se guardan cifradas en una colección bloqueada.
+- **Las contraseñas de iCloud, Google y CalDAV** se guardan cifradas en una colección bloqueada.
 - **No es accesible desde internet.** El acceso remoto pasa por tu propia VPN.
 
 pinn. solo contacta con servicios externos para las funciones que los necesitan:
@@ -231,9 +231,10 @@ pinn. solo contacta con servicios externos para las funciones que los necesitan:
 | [OpenHolidays API](https://www.openholidaysapi.org) | Festivos y vacaciones escolares | cuando hay una dirección de casa |
 | [DuckDNS](https://www.duckdns.org) | Certificado HTTPS y dirección | si está configurado |
 | iCloud / Google | Calendarios y contactos | solo para las cuentas que conectes |
+| Servidor CalDAV propio | Calendarios | solo servidores que permita el administrador principal |
 | Google Gemini | Leer recetas y documentos | solo si añades una clave de API |
 | jsDelivr | Descarga única de pdf.js y Tesseract | solo durante la instalación |
-| GitHub | Descarga de complementos | solo cuando un administrador activa o actualiza un complemento |
+| GitHub | Descarga de complementos | cuando se activa o actualiza un complemento – por un administrador o automáticamente (de noche o tras una actualización de pinn. que necesita una versión más nueva del complemento) |
 
 ## Preguntas frecuentes
 

@@ -100,6 +100,10 @@ function setView(view) {
   }
   currentView = view;
   try { if (typeof paCallAll === 'function') paCallAll('view.changed', view); } catch (e) { /* add-ons: e.g. the shopping notice hides on the lists page */ }
+  if (typeof paEmit === 'function') paEmit('view.changed', view);   // event for pinnAddon.api(id).on (since 1.192.0)
+  try { if (typeof nbOnView === 'function') nbOnView(); } catch (e) { /* menu bar at the bottom (js/menueleiste.js, since 1.181.0) */ }
+  try { if (typeof setmOnView === 'function') setmOnView(view); } catch (e) { /* settings menu (js/einstellungsmenue.js, since 1.184.0) */ }
+  try { if (typeof ztOnView === 'function') ztOnView(view); } catch (e) { /* back button (js/zuruecktaste.js, since 1.184.0) */ }
   if (view !== 'uebersicht') { expandedMealCardId = null; }
   applyMealCardLayout();
   const mainGrid = document.getElementById('mainGrid');
@@ -130,8 +134,11 @@ function setView(view) {
 
   // Pages of add-ons (js/erweiterungen.js, since 1.171.0): the add-on draws its own page in its container
   const addonView = typeof paViewInfo === 'function' ? paViewInfo(view) : null;
-  if (typeof paHidePages === 'function') paHidePages(addonView ? view : '');
-  if (addonView) {
+  // a calendar page of an add-on (since 1.188.0) is built like "Events", with the bar of the add-on above the calendar
+  const calHost = !!(addonView && typeof paIsCalendarView === 'function' && paIsCalendarView(view));
+  if (typeof paHidePages === 'function') paHidePages(addonView && !calHost ? view : '');
+  if (typeof paCalHostSync === 'function') paCalHostSync(view);
+  if (addonView && !calHost) {
     mainGrid.classList.add('hidden');
     mobileSectionTabs.classList.add('hidden');
     settingsView.classList.add('hidden');
@@ -202,7 +209,7 @@ function setView(view) {
   // Tiles parked in the side column of the overview go back into the grid (see overviewUndock)
   if (view !== 'uebersicht') overviewUndock();
 
-  if (view === 'termine') {
+  if (view === 'termine' || calHost) {
     mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');
     mainGrid.classList.add('grid-cols-1');
     calendarSection.classList.remove('hidden', 'border-r');
@@ -211,8 +218,11 @@ function setView(view) {
     calendarModeToggle.classList.remove('hidden');
     calendarModeToggle.classList.add('flex');
     document.querySelectorAll('.termine-only-mode').forEach(b => b.classList.remove('hidden'));
-    // On the phone start with the day view when opening; after that switch freely between day/week/month/year
-    if (isMobile() && isNavigatingToNewView) calendarMode = 'day';
+    // On the phone start with the day view when opening; after that switch freely between day/week/month/year.
+    // A calendar page of an add-on may ask for its own start view (view.calendarMode, since 1.190.0) - on every device.
+    const hostMode = calHost && isNavigatingToNewView && typeof paCalHostMode === 'function' ? paCalHostMode(view) : '';
+    if (hostMode) { calendarMode = hostMode; dayOffset = 0; weekOffset = 0; monthOffset = 0; yearOffset = 0; }
+    else if (isMobile() && isNavigatingToNewView) calendarMode = 'day';
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === calendarMode));
   } else if (view === 'rezepte') {
     mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');
@@ -339,10 +349,9 @@ function setView(view) {
   const defaultViewMode = isMobile() ? defaultViewModeMobile : defaultViewModeDesktop;
   const defaultViewScope = isMobile() ? defaultViewScopeMobile : defaultViewScopeDesktop;
   if ((view === 'uebersicht' && (defaultViewScope === 'both' || defaultViewScope === 'uebersicht')) ||
-      (view === 'termine' && (defaultViewScope === 'both' || defaultViewScope === 'termine'))) {
+      ((view === 'termine' || calHost) && (defaultViewScope === 'both' || defaultViewScope === 'termine'))) {
     dayViewDisplayMode = defaultViewMode;
-    const toggleBtn = document.getElementById('dayListToggleBtn');
-    if (toggleBtn) toggleBtn.textContent = dayViewDisplayMode === 'timeline' ? '📋' : '🗓';
+    if (typeof clnSyncModeBtn === 'function') clnSyncModeBtn();
   }
 
   renderCalendar();
@@ -410,10 +419,43 @@ function updateResponsiveMode() {
     if (openRecipe) { try { resumeOpenRecipe(openRecipe).catch(() => { /* recipe gone */ }); } catch (e) { /* ignore */ } }
   }
 }
+// Since 1.192.2: an on-screen keyboard must not rebuild the page. On Android an installed app (PWA) shrinks the
+// window (innerHeight) when the keyboard opens; a tablet in landscape whose height is only just above 768 px then
+// counted as a phone for a moment, setView() rebuilt the page, the input field was created anew and the keyboard
+// closed at once. So a resize that only changes the height while a text field has the focus is not passed on.
+// When the focus has left all fields, the mode is checked once more (a real change of the window is not lost).
 let responsiveResizeTimer = null;
+let responsiveLastWidth = window.innerWidth;
+let responsiveSkipped = false;
+function isTypingField(el) {
+  if (!el || el === document.body) return false;
+  if (el.isContentEditable) return true;
+  const tag = (el.tagName || '').toLowerCase();
+  if (tag === 'textarea') return true;
+  if (tag !== 'input') return false;
+  const type = String(el.type || 'text').toLowerCase();
+  return ['button', 'checkbox', 'radio', 'range', 'color', 'file', 'submit', 'reset', 'image', 'hidden'].indexOf(type) < 0;
+}
+function responsiveResizeCheck() {
+  const width = window.innerWidth;
+  const sameWidth = width === responsiveLastWidth;
+  responsiveLastWidth = width;
+  if (sameWidth && isTypingField(document.activeElement)) { responsiveSkipped = true; return; }
+  responsiveSkipped = false;
+  updateResponsiveMode();
+}
 window.addEventListener('resize', () => {
   clearTimeout(responsiveResizeTimer);
-  responsiveResizeTimer = setTimeout(updateResponsiveMode, 150);
+  responsiveResizeTimer = setTimeout(responsiveResizeCheck, 150);
+});
+// After the keyboard has gone (focus left the field; switching to the next field keeps the skip)
+document.addEventListener('focusout', () => {
+  if (!responsiveSkipped) return;
+  setTimeout(() => {
+    if (!responsiveSkipped || isTypingField(document.activeElement)) return;
+    responsiveSkipped = false;
+    updateResponsiveMode();
+  }, 600);
 });
 
 function attachSwipeNavigation(el) {

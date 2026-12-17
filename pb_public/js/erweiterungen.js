@@ -1,5 +1,5 @@
 /* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0, 3 since 1.174.0,
-   4 since 1.175.0, 5 since 1.176.0)
+   4 since 1.175.0, 5 since 1.176.0, 6 since 1.178.0, 7 since 1.184.0, 8 since 1.188.0, 9 since 1.189.0, 10 since 1.190.0, 11 since 1.191.0)
    Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
 
    The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
@@ -16,7 +16,8 @@
        search(words, q)  -> [{ icon, title, sub, hay, run }]      search hits
        notices()  -> [{ key, icon, title, text, when, run }]      bell (removing one is remembered on the device)
        settings   [{ id, icon, title(), subtitle(), admin, after, render(body) }]   own cards in the settings (after = id of the card
-                                                                  of pinn. it follows, since 1.172.0; otherwise right before "Help")
+                                                                  of pinn. it follows, since 1.172.0; otherwise right before "Help";
+                                                                  group, section, keywords since 1.184.0, see below)
        lockSubs   [[area id, label()]]                            areas of its page that can be locked (menu lock)
        taskAction(task) -> { run } | null                         "tick off with an input"
        link(params)     -> true when handled                      deep links (?<param>= from pushes, the bell, widgets)
@@ -68,6 +69,45 @@
                         the core shows the emergency numbers and emergency passes there), "health.reset" (tab changed),
                         "health.travelMeds"() -> Promise<[{ mid, med: { name, dose }, info: { perDay, left } }]> (travel pharmacy of a
                         packing list, js/listen.js) – see addons/gesundheit/COMPATIBILITY.md
+     since 1.184.0 (interface version 7):
+       settings[].group     where the card stands in the menu of the settings page: one of pinnAddon.settingsGroups ("profil",
+                        "aussehen", "start", "mitteilungen", "familie", "alltag", "haus", "verwaltung", "hilfe"); without it the
+                        card stands in "More add-ons"
+       settings[].section   sub heading in that group (text or function returning text; a heading of pinn. with the same text
+                        is shared), otherwise the title of the card
+       settings[].keywords  [words] found by the search of the settings page
+       pinnAddon.openSettings(id)   opens the settings page at a card (id of an element of the settings, e.g. "paSet_<addon>_<card>")
+       "back.depth"() -> number, "back.step"()   levels inside the page of an add-on for the back button of the phone and the browser
+                        (js/zuruecktaste.js, asked with callAll); while pinnAddon.backButton() is true the add-on must not add
+                        own entries to the history of the browser
+     since 1.188.0 (interface version 8):
+       client.view.calendar: true   (manifest) the page of the add-on IS the calendar of pinn. (all its views); view.show(bar) and
+                        view.hide(bar) get the bar above the calendar (#calHostBar) to draw into; meals and "+ appointment" are hidden there
+       "calendar.events"() -> [event]   own entries for the calendar (pinnHoliday 'addon', pinnColor, pinnBadge; read only)
+       "calendar.hide"() -> function(event) -> true   events of the calendar the add-on shows itself (e.g. its own written copies)
+       "calendar.layers"() -> [{ id, icon, label(), on(), toggle() }]   a round button next to the view button of the calendar
+     since 1.189.0 (interface version 9):
+       "calendar.yearMarks"(year) -> { 'YYYY-MM-DD': { fill: ['#rrggbb', …], dots: ['#rrggbb', …] } }   year view: fill = round
+                        background of the day in these colours (shared in equal parts), dots = up to three dots under the number
+       pinnAddon.openSettings(id) from the page of an add-on: the way back of the settings (button, phone, browser) leads to that page
+     since 1.191.0 (interface version 11):
+       provides "kidpage.has"(memberId) -> bool, "kidpage.open"(memberId), "kidpage.keepOpen"() -> bool, "kidpage.label"(memberId) -> text
+                        an add-on takes over the kids' page of a member (example: the night view of "baby" for a member linked to a baby);
+                        the core asks in js/kinderdaten.js (kidPageAddonTakes, openKidPage, kidGateNeeded), js/dashboardsitzung.js (idle
+                        return), js/einstellungen.js (label "Baby page only") and js/familienkachel.js (no task ring / star for such a member)
+     since 1.192.0 (interface version 12, js/schnittstelle.js):
+       pinnAddon.api(id)    fixed, versioned way into the core (user, members, family, ui, format, nav, server, tasks, calendar, shopping,
+                        on(event, fn)); what needs a permission only works with "permissions" in the manifest
+       navButtons [{ id, icon, label(), run(), badge(), available(), kids }]   own buttons for the menu bar at the bottom and "More"
+       pinnAddon.badge(id, value), pinnAddon.refreshNav()   number or dot at the menu entry of the page of the add-on
+       manifest "requires": { "<add-on>": "<oldest version>" }   add-ons that build on other add-ons: the server loads the base first
+                        and leaves an add-on out while its base is off or too old; switching on asks to switch the base on as well
+       manifest "permissions": ["tasks", "calendar", "shopping", "push", "smarthome", "network"]   shown before switching it on
+       errors inside an add-on go to the error log of the app (area "Add-ons")
+     since 1.190.0 (interface version 10):
+       view.calendarMode() -> 'day'|'week'|'month'|'year'   a calendar page of an add-on opens in this view (on every device)
+       calAddonEventSave(uid, payload), calAddonEventDelete(uid), calWritableCalendars()   (js/offline.js) appointments of an
+                        add-on in a calendar of the family, found again by an own UID "pinn-<add-on>-<id>"; offline through the queue
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -98,7 +138,13 @@ function paName(id) {
   try { if (d && d.view && typeof d.view.label === 'function') { const l = d.view.label(); if (l) return String(l); } } catch (e2) { /* manifest name below */ }
   return paPick(e && e.name) || id;
 }
-function paSafe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
+// aid/where (since 1.192.0): an error inside an add-on is reported to the error log of the app (js/schnittstelle.js paReport)
+function paSafe(fn, fallback, aid, where) {
+  try { return fn(); } catch (e) {
+    if (aid && typeof paReport === 'function') paReport(aid, where || 'call', e);
+    return fallback;
+  }
+}
 function paReadLs(key, def) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
 function paWriteLs(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage full or blocked */ } }
 function paCleanList(list) {
@@ -135,6 +181,7 @@ function paUndeclare(id) {
     paSafe(() => { const i = GUEST_SELECTABLE_VIEWS.indexOf(viewId); if (i >= 0) GUEST_SELECTABLE_VIEWS.splice(i, 1); });
     document.querySelectorAll('.nav-item[data-view="' + viewId + '"]').forEach(b => b.remove());
     paSafe(() => { if (typeof navUpdateDividers === 'function') navUpdateDividers(); });
+    paSafe(() => { if (typeof nbRefresh === 'function') nbRefresh(); }); // menu bar at the bottom (js/menueleiste.js, since 1.181.0)
     const sec = document.getElementById(paSectionId(v));
     if (sec) { sec.classList.add('hidden'); sec.classList.remove('flex', 'flex-col'); }
     paSafe(() => { if (currentView === viewId) setView(firstAllowedView()); });
@@ -186,6 +233,8 @@ function paMountNav(v, id) {
   btn.addEventListener('click', () => setView(v.id));
   ref.parentNode.insertBefore(btn, before ? ref : ref.nextSibling);
   if (typeof navUpdateDividers === 'function') navUpdateDividers(); // a divider above may have been hidden while nothing stood below it
+  paSafe(() => { if (typeof nbRefresh === 'function') nbRefresh(); }); // menu bar at the bottom: the menu can be chosen and shown (since 1.181.0)
+  paSafe(() => { if (typeof paApplyBadge === 'function') paApplyBadge(id); });   // number or dot of the add-on (since 1.192.0)
 }
 // Texts of the menu entries after a change of the language or after the add-on registered its own label
 function paRelabel() {
@@ -332,6 +381,8 @@ function paAfterRegister(def) {
   paSafe(() => { if (currentView === 'einstellungen') paRenderSettingsCards(); });
   // own tabs on the Lists page (since 1.176.0): show them, open the one "continue where you left off" remembered
   paSafe(() => { if (def.provides && typeof def.provides['lists.tabs'] === 'function' && typeof lsAddonTabsChanged === 'function') lsAddonTabsChanged(); });
+  // own buttons for the menu bar (since 1.192.0): they can be chosen and shown now
+  paSafe(() => { if (Array.isArray(def.navButtons) && def.navButtons.length && typeof nbRefresh === 'function') nbRefresh(); });
 }
 function paViewOf(id) {
   const k = Object.keys(paViews).find(x => paViews[x].addon === id);
@@ -355,7 +406,7 @@ function paStartLink(def) {
 function paCallReady(def) {
   if (!def || paReadyDone[def.id] || typeof def.ready !== 'function' || !paEntry(def.id)) return;
   paReadyDone[def.id] = true;
-  paSafe(() => def.ready());
+  paSafe(() => def.ready(), undefined, def.id, 'ready');
 }
 // The app has started and the family data is there (js/appstart.js)
 function paAppReady() {
@@ -363,14 +414,16 @@ function paAppReady() {
   paIsReady = true;
   Object.keys(paDefs).forEach(id => paCallReady(paDefs[id]));
   Object.keys(paDefs).forEach(id => paAfterRegister(paDefs[id]));
+  if (typeof paEmit === 'function') paEmit('app.ready', null);
 }
 // The family data changed (js/familiensync.js): every switched-on add-on may redraw what it shows
 function paSync() {
   Object.keys(paDefs).forEach(id => {
     const def = paDefs[id];
     if (typeof def.sync !== 'function' || !paEntry(id)) return;
-    paSafe(() => def.sync());
+    paSafe(() => def.sync(), undefined, id, 'sync');
   });
+  if (typeof paEmit === 'function') paEmit('data.synced', null);
 }
 // A view that is neither a page of pinn. nor of a switched-on add-on (js/dashboard.js isViewAllowed: not allowed)
 function paUnknownView(view) {
@@ -397,14 +450,18 @@ function paCallAll(name, ...args) {
   Object.keys(paDefs).forEach(id => {
     const p = paDefs[id].provides;
     if (!p || typeof p[name] !== 'function' || !paEntry(id)) return;
-    try { out.push(p[name](...args)); } catch (e) { console.warn('[Add-ons] ' + id + ' ' + name, e); }
+    try { out.push(p[name](...args)); } catch (e) { if (typeof paReport === 'function') paReport(id, name, e); else console.warn('[Add-ons] ' + id + ' ' + name, e); }
   });
   return out;
 }
 function paCall(name, ...args) {
   const fn = paProvider(name);
   if (!fn) return undefined;
-  try { return fn(...args); } catch (e) { console.warn('[Add-ons] ' + name, e); return undefined; }
+  try { return fn(...args); } catch (e) {
+    const id = Object.keys(paDefs).find(x => paDefs[x].provides && paDefs[x].provides[name] === fn) || '';
+    if (id && typeof paReport === 'function') paReport(id, name, e); else console.warn('[Add-ons] ' + name, e);
+    return undefined;
+  }
 }
 // "Discuss in the chat" buttons of the core (tasks, events, documents, contracts …): only with an add-on that can share
 function paCanShare() { return paHas('share.open') && paCall('share.can') !== false; }
@@ -449,7 +506,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 6,
+  version: 9,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,
@@ -460,10 +517,57 @@ window.pinnAddon = {
   call: paCall,
   callAll: paCallAll,
   ready: () => paIsReady,
+  // since 1.184.0 (interface version 7)
+  settingsGroups: Object.freeze(['profil', 'aussehen', 'start', 'mitteilungen', 'familie', 'alltag', 'haus', 'verwaltung', 'hilfe']),
+  // since 1.189.0: opened from the page of an add-on, "back" (button, phone, browser) leads to that page again
+  openSettings: (id) => paSafe(() => {
+    if (!/^[A-Za-z][A-Za-z0-9_-]{1,60}$/.test(String(id || ''))) return false;
+    const from = typeof currentView === 'string' && paViewInfo(currentView) ? currentView : '';
+    let el = document.getElementById(id);
+    if (!el && currentView !== 'einstellungen') { setView('einstellungen'); el = document.getElementById(id); }   // cards of add-ons appear with the page
+    if (!el || !el.closest('#settingsView')) return false;
+    if (currentView !== 'einstellungen') setView('einstellungen');
+    if (from && typeof setmReturnTo === 'function') setmReturnTo(from);
+    openSettingsCard(el);
+    return true;
+  }, false),
+  backButton: () => paSafe(() => !!(window.pinnBack && window.pinnBack.isOn()), false),
 };
 
 /* ---------- pages (called by setView in js/ansichten.js) ---------- */
 function paViewInfo(view) { return paViews[view] || null; }
+// Calendar page of an add-on (since 1.188.0, manifest client.view.calendar): the page is the calendar of pinn. (all its views),
+// the add-on only draws a bar above it (#calHostBar) - view.show(bar) / view.hide(bar) like an own page.
+let paCalHostCur = '';
+function paIsCalendarView(view) { const i = paViews[view]; return !!(i && i.v && i.v.calendar); }
+// The view a calendar page of an add-on opens with (view.calendarMode() -> 'day'|'week'|'month'|'year', since 1.190.0); '' = as before
+function paCalHostMode(view) {
+  const host = paIsCalendarView(view) ? paViews[view] : null;
+  const d = host && paDefs[host.addon];
+  if (!d || !d.view || typeof d.view.calendarMode !== 'function') return '';
+  const m = paSafe(() => d.view.calendarMode());
+  return ['day', 'week', 'month', 'year'].includes(m) ? m : '';
+}
+function paCalHostSync(view) {
+  const bar = document.getElementById('calHostBar');
+  const host = paIsCalendarView(view) ? paViews[view] : null;
+  if (paCalHostCur && paCalHostCur !== (host ? view : '')) {
+    const old = paViews[paCalHostCur], d = old && paDefs[old.addon];
+    paSafe(() => { if (d && d.view && typeof d.view.hide === 'function') d.view.hide(bar); });
+    paCalHostCur = '';
+  }
+  document.body.classList.toggle('cal-host', !!host);
+  if (!bar) return;
+  bar.classList.toggle('hidden', !host);
+  if (!host) { bar.innerHTML = ''; delete bar.dataset.paWait; return; }
+  paCalHostCur = view;
+  const d = paDefs[host.addon];
+  if (d && d.view && typeof d.view.show === 'function') paSafe(() => d.view.show(bar));
+  else if (!bar.dataset.paWait) {
+    bar.dataset.paWait = '1';
+    bar.innerHTML = '<div class="pa-wait"><span class="pa-wait-ico">' + escapeHtml(host.v.icon || '🧩') + '</span><span>' + escapeHtml(tk('addon.loading')) + '</span></div>';
+  }
+}
 function paHidePages(except) {
   Object.keys(paViews).forEach(viewId => {
     if (viewId === except) return;
@@ -473,7 +577,7 @@ function paHidePages(except) {
     sec.classList.add('hidden');
     sec.classList.remove('flex', 'flex-col');
     const d = paDefs[info.addon];
-    paSafe(() => { if (d && d.view && typeof d.view.hide === 'function') d.view.hide(sec); });
+    paSafe(() => { if (d && d.view && typeof d.view.hide === 'function') d.view.hide(sec); }, undefined, info.addon, 'view.hide');
   });
 }
 function paShowPage(view) {
@@ -484,7 +588,7 @@ function paShowPage(view) {
   sec.classList.remove('hidden');
   sec.classList.add('flex', 'flex-col');
   const d = paDefs[info.addon];
-  if (d && d.view && typeof d.view.show === 'function') paSafe(() => d.view.show(sec));
+  if (d && d.view && typeof d.view.show === 'function') paSafe(() => d.view.show(sec), undefined, info.addon, 'view.show');
   else if (!sec.dataset.paWait) {
     // the files of the add-on are still on their way (or could not be loaded)
     sec.dataset.paWait = '1';
@@ -522,7 +626,7 @@ function paRegisterTiles(def) {
       const sec = document.createElement('section');
       sec.id = secId;
       sec.className = 'hidden min-h-0 flex flex-col bg-white/40 border-ink/10 pa-tile';
-      sec.innerHTML = '<div class="px-6 pt-4 pb-4 min-h-0 overflow-y-auto"><div class="flex items-center justify-between gap-3 mb-2"><h2 class="font-serif text-lg pa-tile-title"></h2>'
+      sec.innerHTML = '<div class="px-6 pt-4 pb-4 min-h-0 overflow-y-auto"><div class="flex items-center justify-between gap-3 mb-2"><h2 class="font-head text-lg pa-tile-title"></h2>'
         + '<button type="button" class="pa-tile-open text-xs text-ink/50 hover:text-pine transition whitespace-nowrap hidden"></button></div><div class="pa-tile-body"></div></div>';
       grid.appendChild(sec);
       const open = sec.querySelector('.pa-tile-open');
@@ -558,7 +662,7 @@ function paRenderTiles() {
       open.textContent = tk('overview.viewAll');
       open.classList.toggle('hidden', !paViewOf(aid));
       if (sec.classList.contains('hidden')) return;
-      paSafe(() => t.render(sec.querySelector('.pa-tile-body')));
+      paSafe(() => t.render(sec.querySelector('.pa-tile-body')), undefined, aid, 'tile ' + t.id);
     });
   });
 }
@@ -603,7 +707,7 @@ function paSearch(words, q) {
     paSafe(() => (def.search(words, q) || []).slice(0, 8).forEach(h => {
       if (!h || !h.title || typeof h.run !== 'function') return;
       out.push({ addon: aid, icon: h.icon || (v && v.icon) || '🧩', title: String(h.title), sub: String(h.sub || paName(aid)), hay: String(h.hay || ''), run: h.run });
-    }));
+    }), undefined, aid, 'search');
   });
   return out;
 }
@@ -620,7 +724,7 @@ function paNotices() {
       const key = aid + ':' + String(n.key).slice(0, 80);
       if (hidden[key]) return;
       out.push({ key: key, addon: aid, icon: n.icon || (v && v.icon) || '🧩', title: String(n.title), text: String(n.text || ''), when: Number(n.when) || 0, run: n.run });
-    }));
+    }), undefined, aid, 'notices');
   });
   return out.sort((a, b) => b.when - a.when);
 }
@@ -640,7 +744,7 @@ function paTaskAction(task) {
   for (const aid of Object.keys(paDefs)) {
     const def = paDefs[aid];
     if (typeof def.taskAction !== 'function' || !paEntry(aid)) continue;
-    const a = paSafe(() => def.taskAction(task), null);
+    const a = paSafe(() => def.taskAction(task), null, aid, 'taskAction');
     if (a && typeof a.run === 'function') return a;
   }
   return null;
@@ -712,15 +816,21 @@ function paRenderSettingsCards() {
         const prev = c.after && /^[A-Za-z][A-Za-z0-9_-]{1,60}$/.test(String(c.after)) ? document.getElementById(c.after) : null;
         if (prev && prev.parentNode === help.parentNode) prev.parentNode.insertBefore(det, prev.nextSibling);
         else help.parentNode.insertBefore(det, help);
-        det.addEventListener('toggle', () => { if (det.open) paSafe(() => c.render(det.querySelector('.set-body'))); });
+        det.addEventListener('toggle', () => { if (det.open) paSafe(() => c.render(det.querySelector('.set-body')), undefined, aid, 'settings ' + c.id); });
       }
       det.querySelector('.set-ico').textContent = c.icon || (v && v.icon) || '🧩';
       det.querySelector('.sa-title').textContent = paSafe(() => String(c.title()), aid);
       det.querySelector('.set-head small').textContent = paSafe(() => String(c.subtitle ? c.subtitle() : paName(aid)), '');
-      if (det.open) paSafe(() => c.render(det.querySelector('.set-body')));
+      // where the card stands in the menu of the settings page (interface version 7, js/einstellungsmenue.js) - only plain text
+      det.dataset.setGroup = /^[a-z]{2,20}$/.test(String(c.group || '')) ? String(c.group) : '';
+      det.dataset.setSection = paSafe(() => String((typeof c.section === 'function' ? c.section() : c.section) || ''), '').slice(0, 60);
+      det.dataset.setKeywords = (Array.isArray(c.keywords) ? c.keywords : []).map(k => String(k)).join(' ').slice(0, 300);
+      det.dataset.setAdmin = c.admin ? '1' : '';
+      if (det.open) paSafe(() => c.render(det.querySelector('.set-body')), undefined, aid, 'settings ' + c.id);
     });
   });
   document.querySelectorAll('details.pa-set-card').forEach(d => { if (!want[d.id]) d.remove(); });
+  if (typeof setmRefresh === 'function' && currentView === 'einstellungen') paSafe(() => setmRefresh());
 }
 
 /* ---------- start ---------- */

@@ -96,14 +96,19 @@ function renderSettings() {
   renderShoppingSettings();
   paCall('security.settingsAccess'); // Security: family admins only (add-on "sicherheit" since 1.180.0; the card stays hidden without it)
   if (typeof mlsRenderCardAccess === 'function') mlsRenderCardAccess(); // Lock menus: not for guests / dashboard (js/menuesperre.js)
+  if (typeof nbRenderSettings === 'function') nbRenderSettings(); // Menu bar at the bottom: not for guests (js/menueleiste.js, since 1.181.0)
+  if (typeof srRenderSettings === 'function') srRenderSettings(); // Streaks & medals (js/serien.js, since 1.186.0)
   if (typeof paRenderCard === 'function') paRenderCard(); // Add-ons: card for admins + own cards of the add-ons (js/erweiterungskarte.js)
+  if (typeof setmRefresh === 'function') setmRefresh(); // the menu of the settings page (js/einstellungsmenue.js, since 1.184.0)
 }
 
 // Opens a settings card – also one inside another card (e.g. Admin → System) – together with every card around it and
 // scrolls to it. target: element or ID. Used by the search, deep links and "Add guest" (since 1.164.0).
+// Since 1.184.0 the menu of the settings page opens the entry that shows it (js/einstellungsmenue.js).
 function openSettingsCard(target) {
   const el = typeof target === 'string' ? document.getElementById(target) : target;
   if (!el) return;
+  try { if (typeof setmOpenTarget === 'function' && setmOpenTarget(el)) return; } catch (e) { console.warn('[settings]', e); }
   const chain = [];
   for (let d = el; d && d.id !== 'settingsView'; d = d.parentElement) if (d.tagName === 'DETAILS') chain.unshift(d);
   chain.forEach(d => { d.open = true; });
@@ -135,7 +140,7 @@ function renderSettingsMemberList() {
       <span class="w-8 h-8 rounded-full overflow-hidden border-2 shrink-0" style="border-color:${memberBorderColor(m)}">${memberAvatarInnerHTML(m)}</span>
       <div class="flex-1 min-w-0">
         <div class="text-sm font-medium truncate">${escapeHtml(m.name)}</div>
-        <div class="text-xs text-ink/40 truncate">${escapeHtml(i18nT(m.role) || '–')} · ${escapeHtml(tk(m.displayMode === 'role' ? 'settings.members.showsRole' : 'settings.members.showsName'))} ${profileText}${!admin && memberIsChild(m) ? ' · ' + escapeHtml(tk(memberKidsOnly(m) ? 'settings.members.kidsPageOnly' : 'settings.members.childLock')) : ''}</div>
+        <div class="text-xs text-ink/40 truncate">${escapeHtml(i18nT(m.role) || '–')} · ${escapeHtml(tk(m.displayMode === 'role' ? 'settings.members.showsRole' : 'settings.members.showsName'))} ${profileText}${!admin && memberIsChild(m) ? ' · ' + escapeHtml((memberKidsOnly(m) ? memberKidsOnlyLabel(m) : tk('settings.members.childLock'))) : ''}</div>
         ${admin && !(wgHidesKids() && !memberIsChild(m)) ? memberTypeHtml(m, profile) : ''}
       </div>
       ${canEditMember(m) ? `<button class="edit-settings-member text-ink/30 hover:text-pine text-xs shrink-0" data-id="${m.id}">${escapeHtml(tk('common.edit'))}</button>` : ''}
@@ -162,6 +167,12 @@ function renderSettingsMemberList() {
    lock rules). Child + "kids' page only": nothing but the kids' page, opens at the dashboard with a tap
    (no PIN, no password). Stored in the member: childLock, kidsOnly (false = explicitly off) and kid.enabled. */
 function memberIsChild(m) { return !!(m && (m.childLock || memberKidsOnly(m))); }
+// For a member that is linked to a baby the add-on "Baby" calls the switch "Baby page only" (same switch kidsOnly, nothing changes on the server)
+function memberKidsOnlyLabel(m) {
+  let l = '';
+  try { l = typeof paCall === 'function' ? paCall('kidpage.label', m.id) : ''; } catch (e) { l = ''; }
+  return typeof l === 'string' && l ? l : tk('settings.members.kidsPageOnly');
+}
 function memberTypeHtml(m, profile) {
   const me = currentMember();
   const self = !!(me && me.id === m.id);
@@ -176,9 +187,9 @@ function memberTypeHtml(m, profile) {
         <button type="button" class="member-type-btn${child ? '' : ' active'}" data-member-type="adult" data-member-type-for="${id}"${dis}>${escapeHtml(tk('settings.members.adult'))}</button>
         <button type="button" class="member-type-btn${child ? ' active' : ''}" data-member-type="child" data-member-type-for="${id}"${dis}>${escapeHtml(tk('settings.members.child'))}</button>
       </div>
-      ${child && (only || kidsAddonOn()) ? `<label class="member-lock-row">
+      ${child && (only || kidsAddonOn() || kidPageAddonTakes(m.id)) ? `<label class="member-lock-row">
         <span class="ov-set-switch"><input type="checkbox" data-kids-only="${id}" ${only ? 'checked' : ''} /><span class="ov-track"></span><span class="ov-knob"></span></span>
-        <span>${escapeHtml(tk('settings.members.kidsPageOnly'))}</span>
+        <span>${escapeHtml(memberKidsOnlyLabel(m))}</span>
       </label>` : ''}
     </div>`;
 }
@@ -586,6 +597,7 @@ function updateThemeColorMeta() {
 }
 
 function setDarkMode(on) {
+  if (typeof paEmit === 'function') paEmit('theme.changed', { dark: !!on });   // event for add-ons (since 1.192.0)
   document.documentElement.classList.toggle('dark', on);
   updateThemeColorMeta();
   savePersonalDesign();

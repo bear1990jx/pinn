@@ -74,7 +74,7 @@ Always with you: pinn. installs on every iPhone and Android phone like a native 
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Home page with shortcuts, family members, pinboard and the week's plan" width="240"></a><br><sub><b>Overview</b> – your day at a glance</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Family calendar in day view with appointments and meals" width="240"></a><br><sub><b>Calendar</b> – iCloud and Google in one view</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Family calendar in day view with appointments and meals" width="240"></a><br><sub><b>Calendar</b> – iCloud, Google and CalDAV in one view</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Family chat with a message, a shared location and a voice message" width="240"></a><br><sub><b>Chat</b> – end-to-end encrypted, with voice messages and locations</sub></td>
   </tr>
   <tr>
@@ -118,22 +118,22 @@ Tap any picture to open it in full size.
 
 | | |
 |---|---|
-| 📅 **Calendar** | iCloud and Google calendars per person, private or shared with the family. Public and school holidays, waste collection dates and birthdays from your contacts appear automatically. Date polls: propose several dates, every profile answers Yes / No / Maybe, and the winning date becomes a calendar entry. |
+| 📅 **Calendar** | iCloud, Google and own CalDAV calendars (Baïkal, Radicale, Nextcloud …) per person, private or shared with the family. Public and school holidays, waste collection dates and birthdays from your contacts appear automatically. Date polls: propose several dates, every profile answers Yes / No / Maybe, and the winning date becomes a calendar entry. Views: calendar, list, a timeline with one row per person and a split view with one column per person – with a line for the current time and “Up next”. |
 | 🍝 **Meals & recipes** | Plan the week, then send the ingredients straight to the shopping list. Import recipes from text, PDF, photos or a link – optionally with AI. Share favourite recipes with other families on your server. Cooking mode with step-by-step view, timers and voice control, star ratings per person, notes, diet and allergy hints, price per serving from your e-receipts, collections, leftovers, print and recipe files. |
 | 🛒 **Lists** | Shopping lists per shop, a pantry that refills the list when stock runs low, packing lists from templates (holiday, hospital bag, party), gift and wish lists with a “who gives what” planner that the recipient never sees. A lending list tracks who has what from whom (flatmates or third parties) with push reminders until it is back. E-receipts (PDF from REWE, dm & co.) tick off the list, fill the pantry and book the shopping in Finance – bonus points stay in the note. |
 | ✅ **Tasks & household** | Tasks with push reminders, cleaning plans and bins – plus a kids' page with animated routines that only shows what fits the time of day. |
 | 💶 **Finance** | Shared or private funds, a household budget, savings and depots with ETFs and shares, pocket money, recurring payments and contracts with cancellation reminders. Flatshares can split costs and see who owes whom. Bank statements can be imported as CSV – income and expenses are recognised and categorised for you; similar existing bookings (same amount within 7 days) are shown for you to import or ignore, and a period of the file can be chosen. |
 | 📄 **Documents & vehicles** | Receipts and warranties, IDs with expiry reminders. Cars and bikes with inspection dates, tyre changes, fuel use and total cost. |
-| 🏡 **Home** | For tenants, owners and landlords: tenancy or purchase contract, loan, defects with photos, receipts, renovation plan, meter readings with forecast, keys, and rental income for flats, houses and garages you let out. Garden & plants with a watering plan that knows when it rained. |
+| 🏡 **Home** 🔌 | For tenants, owners and landlords: tenancy or purchase contract, loan, defects with photos, receipts, renovation plan, meter readings with forecast, keys, and rental income for flats, houses and garages you let out. Garden & plants with a watering plan that knows when it rained. |
 | 📍 **Family & location** | Share your location right from pinn. – once or for a chosen time – and in the background via the free Traccar Client app (sends straight to pinn., no extra server). Plus a "way home" mode, an SOS alert with position and emergency numbers, emergency cards and arrival notifications for places. |
-| 🎒 **School & daycare** | Per child: timetable (type it in or snap a photo – the AI fills it in), drop-off and pick-up, homework on the kids' page, parent letters with deadlines that turn into reminders, and closure days straight in the calendar. |
-| 🐾 **Pets** | Profiles for dogs, cats, rabbits & co. with feeding times to tick off, walks, a "whose turn is it" rota, vaccinations and deworming with push reminders, weight chart, vet and emergency vet, a pet-sitter sheet to share, a printable "missing" poster and a pet feeder refill reminder. |
+| 🎒 **School & daycare** 🔌 | Per child: timetable (type it in or snap a photo – the AI fills it in), drop-off and pick-up, homework on the kids' page, parent letters with deadlines that turn into reminders, and closure days straight in the calendar. |
+| 🐾 **Pets** 🔌 | Profiles for dogs, cats, rabbits & co. with feeding times to tick off, walks, a "whose turn is it" rota, vaccinations and deworming with push reminders, weight chart, vet and emergency vet, a pet-sitter sheet to share, a printable "missing" poster and a pet feeder refill reminder. |
 | 🌦️ **Weather & holidays** | Tap the weather (a tile on the phone, at the top next to date and time on iPad and computer) for 14 days with details for every day. Packing lists with destination and dates show the holiday weather – forecast or typical values – and suggest what to pack. |
 | 🏠 **Smart home** | Start Apple Shortcuts or Home Assistant actions from a task – the robot vacuum cleans the kitchen when the chore is due, the robot mower and the watering follow the garden plan, the pet feeder reports when it runs empty. |
-| 🎙️ **Voice control** | "Hey Siri, pinn": add to the shopping list, read it out, create tasks and hear what's on today – also on Android. |
-| 💬 **Chat** | Family chat and private chats, end-to-end encrypted, with push, read ticks and replies. |
+| 🎙️ **Voice control** 🔌 | "Hey Siri, pinn": add to the shopping list, read it out, create tasks and hear what's on today – also on Android. |
+| 💬 **Chat** 🔌 | Family chat and private chats, end-to-end encrypted, with push, read ticks and replies. |
 | 🔔 **Notifications** | Personal push messages on iPhone, iPad and Android, plus a notification bell that collects every change in the family. |
-| 🔌 **Add-ons** | Extra functions you switch on in Settings → Add-ons. Admins choose for the whole installation; add-ons are downloaded checked from GitHub, can keep themselves up to date, and switching off asks whether the data stays or goes (with a backup first). Board, chat, year in review, voice control & widgets, school & daycare, pets, vehicles, location, lending, date polls, kids' page & stars, health, home, security and baby are add-ons too – switch off what you don't need. Want to build one yourself? → [add-on guide](addons/README.md) |
+| 🔌 **Add-ons** | Extra functions you switch on in Settings → Add-ons. Admins choose for the whole installation; add-ons are downloaded checked from GitHub, can keep themselves up to date, and switching off asks whether the data stays or goes (with a backup first). Board, chat, year in review, voice control & widgets, school & daycare, pets, vehicles, location, lending, date polls, kids' page & stars, health, home, security, shift plan, baby and Home Assistant are add-ons too – switch off what you don't need. Want to build one yourself? → [add-on guide](addons/README.md) |
 | 🧩 **Everything else** | Family board with movable notes, global search, offline mode with automatic sync, dark mode, iPad dashboard with profile PINs, guest account, child lock, and single menus can be locked with Face ID, fingerprint or a PIN. |
 
 pinn. speaks **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi and 🇭🇺 Magyar**, adapts currency and emergency numbers to your region, and switches between **family** and **flatshare** wording. One server can host several families, each with its own admins.
@@ -217,7 +217,7 @@ pinn. was built for data you would never hand to a cloud service: bank statement
 - **All data lives on your NAS** in a single PocketBase database. There is no pinn. server and no telemetry.
 - **No scripts from third-party servers.** All code and libraries are served from your NAS.
 - **Push notifications carry no content.** Apple, Google and Mozilla only deliver an empty wake-up signal; the device then fetches the message from your NAS.
-- **Passwords for iCloud and Google** are stored encrypted in a locked collection.
+- **Passwords for iCloud, Google and CalDAV** are stored encrypted in a locked collection.
 - **Not reachable from the internet.** Remote access goes through your own VPN.
 
 pinn. only contacts outside services for features that need them:
@@ -231,9 +231,10 @@ pinn. only contacts outside services for features that need them:
 | [OpenHolidays API](https://www.openholidaysapi.org) | Public and school holidays | when a home address is set |
 | [DuckDNS](https://www.duckdns.org) | HTTPS certificate and address | if configured |
 | iCloud / Google | Calendars and contacts | only for accounts you connect |
+| Own CalDAV server | Calendars | only servers the main admin allows |
 | Google Gemini | Reading recipes and documents | only if you add an API key |
 | jsDelivr | One-time download of pdf.js and Tesseract | during installation only |
-| GitHub | Downloading add-ons | only when an admin switches an add-on on or updates it |
+| GitHub | Downloading add-ons | when an add-on is switched on or updated – by an admin or automatically (at night, or after a pinn. update that needs a newer add-on version) |
 
 ## FAQ
 

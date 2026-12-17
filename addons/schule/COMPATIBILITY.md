@@ -47,3 +47,11 @@ None of its own: the data is in the family data, the AI routes belong to pinn. (
 ## Faustregel (Deutsch)
 pinn. darf sich frei weiterentwickeln, solange die Namen und Bauteile aus Abschnitt 1–4 bleiben. Wird eins davon umbenannt oder entfernt,
 im selben Schritt das Add-on „Schule & Kita“ anpassen (neue Add-on-Version, neuer Release `addon-schule-<Version>`).
+
+## History
+- 1.0.1 (pinn. 1.183.0): its styles that were still in the css of pinn. are now in the add-on – dark-mode rules of the school page (css/familie.css). pinn. 1.183.0 and newer no longer have them and fetch this version by themselves (`minVersion` in `CARVED`).
+- 1.1.0 (pinn. 1.188.1): several entries per child (types `schule`, `kita`, `hort`, `kurs`), `placeId` on homework and `places` on letters and
+  closure days, A/B weeks (`ab`, `abStart`, lessons with `wk: 'B'`), courses with Saturday/Sunday (`days['6']`, `days['7']`). Nothing new from
+  pinn.: `school.profile(memberId)` gives the first entry of the child as before, `school.memberCard(m, p)` shows every entry of the child.
+  Older versions (1.0.x) on other devices see only the first entry of a child and keep working with the same data.
+- 1.2.0 (pinn. 1.190.0): drop-off and pick-up with several people – `days[n].bringWho` / `pickWho` (member IDs and `n:<name>` for people without a profile); `bring` / `pick` keep the first member for older versions. Uses `famIsPet`, `memberLabel`, `famVal` of pinn. (as before).

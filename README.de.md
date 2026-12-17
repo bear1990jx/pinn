@@ -76,7 +76,7 @@ Immer dabei: pinn. lässt sich auf jedem iPhone und Android-Handy wie eine echte
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Startseite mit Shortcuts, Familienmitgliedern, Pinnwand und Wochenplan" width="240"></a><br><sub><b>Übersicht</b> – dein Tag auf einen Blick</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Familienkalender in der Tagesansicht mit Terminen und Essen" width="240"></a><br><sub><b>Kalender</b> – iCloud und Google in einer Ansicht</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Familienkalender in der Tagesansicht mit Terminen und Essen" width="240"></a><br><sub><b>Kalender</b> – iCloud, Google und CalDAV in einer Ansicht</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Familienchat mit Nachricht, geteiltem Standort und Sprachnachricht" width="240"></a><br><sub><b>Chat</b> – Ende-zu-Ende verschlüsselt, mit Sprachnachrichten und Standort</sub></td>
   </tr>
   <tr>
@@ -122,22 +122,22 @@ Ein Klick auf ein Bild öffnet es in voller Größe.
 
 | | |
 |---|---|
-| 📅 **Kalender** | iCloud- und Google-Kalender pro Person, privat oder mit der Familie geteilt. Feiertage, Schulferien, Müllabfuhrtermine und Geburtstage aus deinen Kontakten erscheinen automatisch. Terminabstimmung: mehrere Termine vorschlagen, jedes Profil antwortet Ja / Nein / Vielleicht, der Gewinnertermin wird zum Kalendereintrag. |
+| 📅 **Kalender** | iCloud-, Google- und eigene CalDAV-Kalender (Baïkal, Radicale, Nextcloud …) pro Person, privat oder mit der Familie geteilt. Feiertage, Schulferien, Müllabfuhrtermine und Geburtstage aus deinen Kontakten erscheinen automatisch. Terminabstimmung: mehrere Termine vorschlagen, jedes Profil antwortet Ja / Nein / Vielleicht, der Gewinnertermin wird zum Kalendereintrag. Ansichten: Kalender, Liste, Timeline (eine Zeile je Person) und Split View (eine Spalte je Person) – mit einer Linie für die aktuelle Uhrzeit und „Als Nächstes“. |
 | 🍝 **Essen & Rezepte** | Plane die Woche und schicke die Zutaten direkt auf die Einkaufsliste. Importiere Rezepte aus Text, PDF, Fotos oder einem Link – wahlweise mit KI. Teile Lieblingsrezepte mit anderen Familien auf deinem Server. Kochmodus mit Schritt-für-Schritt-Ansicht, Weckern und Sprachsteuerung, Sterne pro Person, Notizen, Ernährungs- und Allergiehinweise, Preis pro Portion aus deinen E-Bons, Sammlungen, Reste, Drucken und Rezept-Dateien. |
 | 🛒 **Listen** | Einkaufslisten pro Geschäft, ein Vorrat, der die Liste auffüllt, wenn etwas zur Neige geht, Packlisten aus Vorlagen (Urlaub, Kliniktasche, Party) sowie Geschenk- und Wunschlisten mit einem Geschenkplaner „Wer schenkt was“, den der Beschenkte nie sieht. Eine Ausleihliste hält fest, wer was von wem hat (Mitbewohner oder Dritte), mit Push-Erinnerung bis es zurück ist. E-Bons (PDF von REWE, dm & Co.) haken die Liste ab, füllen den Vorrat und buchen den Einkauf in Finanzen – Bonuspunkte stehen nur in der Notiz. |
 | ✅ **Aufgaben & Haushalt** | Aufgaben mit Push-Erinnerungen, Putzpläne und Mülltonnen – dazu eine Kinderseite mit animierten Routinen, die nur zeigt, was zur Tageszeit passt. |
 | 💶 **Finanzen** | Gemeinsame oder private Kassen, ein Haushaltsbudget, Sparen und Depots mit ETFs und Aktien, Taschengeld, wiederkehrende Zahlungen und Verträge mit Kündigungserinnerungen. WGs können Kosten teilen und sehen, wer wem etwas schuldet. Kontoauszüge lassen sich als CSV importieren – Einnahmen und Ausgaben werden erkannt und vorsortiert; ähnliche vorhandene Buchungen (gleicher Betrag innerhalb von 7 Tagen) werden zum Eintragen oder Ignorieren angezeigt, ein Zeitraum der Datei ist wählbar. |
 | 📄 **Dokumente & Fahrzeuge** | Belege und Garantien, Ausweise mit Ablauferinnerung. Autos und Fahrräder mit Prüfterminen, Reifenwechsel, Verbrauch und Gesamtkosten. |
-| 🏡 **Zuhause** | Für Mieter, Eigentümer und Vermieter: Miet- oder Kaufvertrag, Darlehen, Mängel mit Fotos, Rechnungen, Renovierungsplan, Zählerstände mit Prognose, Schlüssel und Mieteinnahmen für vermietete Wohnungen, Häuser und Garagen. Garten & Pflanzen mit einem Gießplan, der weiß, wann es geregnet hat. |
+| 🏡 **Zuhause** 🔌 | Für Mieter, Eigentümer und Vermieter: Miet- oder Kaufvertrag, Darlehen, Mängel mit Fotos, Rechnungen, Renovierungsplan, Zählerstände mit Prognose, Schlüssel und Mieteinnahmen für vermietete Wohnungen, Häuser und Garagen. Garten & Pflanzen mit einem Gießplan, der weiß, wann es geregnet hat. |
 | 📍 **Familie & Standort** | Teile deinen Standort direkt in pinn. – einmalig oder für eine gewählte Zeit – und im Hintergrund über die kostenlose App Traccar Client (sendet direkt an pinn., kein zusätzlicher Server). Dazu ein „Auf dem Heimweg“-Modus, ein SOS-Alarm mit Position und Notrufnummern, Notfallpässe und Ankunftsmeldungen für Orte. |
-| 🎒 **Schule & Kita** | Pro Kind: Stundenplan (eintippen oder fotografieren – die KI füllt ihn aus), Bringen und Abholen, Hausaufgaben auf der Kinderseite, Elternbriefe mit Fristen, die zu Erinnerungen werden, und Schließtage direkt im Kalender. |
-| 🐾 **Haustiere** | Profile für Hunde, Katzen, Kaninchen & Co. mit Fütterungszeiten zum Abhaken, Gassirunden, einem „Wer ist dran?“-Plan, Impfungen und Entwurmung mit Push-Erinnerungen, Gewichtsverlauf, Tierarzt und Notdienst, einem Heimtierblatt für den Sitter zum Teilen, einem druckbaren „Vermisst“-Plakat und einer Erinnerung ans Auffüllen des Futterautomaten. |
+| 🎒 **Schule & Kita** 🔌 | Pro Kind: Stundenplan (eintippen oder fotografieren – die KI füllt ihn aus), Bringen und Abholen, Hausaufgaben auf der Kinderseite, Elternbriefe mit Fristen, die zu Erinnerungen werden, und Schließtage direkt im Kalender. |
+| 🐾 **Haustiere** 🔌 | Profile für Hunde, Katzen, Kaninchen & Co. mit Fütterungszeiten zum Abhaken, Gassirunden, einem „Wer ist dran?“-Plan, Impfungen und Entwurmung mit Push-Erinnerungen, Gewichtsverlauf, Tierarzt und Notdienst, einem Heimtierblatt für den Sitter zum Teilen, einem druckbaren „Vermisst“-Plakat und einer Erinnerung ans Auffüllen des Futterautomaten. |
 | 🌦️ **Wetter & Urlaub** | Tippe aufs Wetter (Kachel auf dem Handy, oben neben Datum und Uhrzeit auf iPad und Computer) und sieh 14 Tage mit Details zu jedem Tag. Packlisten mit Ziel und Datum zeigen das Urlaubswetter – Vorhersage oder typische Werte – und schlagen vor, was mitzunehmen ist. |
 | 🏠 **Smart Home** | Starte Apple-Kurzbefehle oder Home-Assistant-Aktionen aus einer Aufgabe – der Saugroboter putzt die Küche, wenn der Putzdienst fällig ist, Mähroboter und Bewässerung folgen dem Gartenplan, der Futterautomat meldet, wenn er leer wird. |
-| 🎙️ **Sprachsteuerung** | „Hey Siri, pinn“: auf die Einkaufsliste setzen, sie vorlesen lassen, Aufgaben anlegen und hören, was heute ansteht – auch auf Android. |
-| 💬 **Chat** | Familienchat und private Chats, Ende-zu-Ende verschlüsselt, mit Push, Lesehaken und Antworten. |
+| 🎙️ **Sprachsteuerung** 🔌 | „Hey Siri, pinn“: auf die Einkaufsliste setzen, sie vorlesen lassen, Aufgaben anlegen und hören, was heute ansteht – auch auf Android. |
+| 💬 **Chat** 🔌 | Familienchat und private Chats, Ende-zu-Ende verschlüsselt, mit Push, Lesehaken und Antworten. |
 | 🔔 **Benachrichtigungen** | Persönliche Push-Nachrichten auf iPhone, iPad und Android sowie eine Glocke, die jede Änderung in der Familie sammelt. |
-| 🔌 **Add-ons** | Zusatzfunktionen, die du unter Einstellungen → Add-ons einschaltest. Admins wählen für die ganze Installation; Add-ons kommen geprüft von GitHub, halten sich auf Wunsch selbst aktuell, und beim Ausschalten fragt pinn., ob die Daten bleiben oder gehen (vorher mit Sicherung). Auch Pinnwand, Chat, Jahresrückblick, Sprachsteuerung & Widgets, Schule & Kita, Haustiere, Fahrzeuge, Ortung, Ausleihe, Terminabstimmung, Kinderseite & Sterne, Gesundheit, Zuhause, Sicherheit sowie Baby sind Add-ons – was du nicht brauchst, schaltest du aus. Selbst eins bauen? → [Add-on-Anleitung](addons/README.md#deutsch) |
+| 🔌 **Add-ons** | Zusatzfunktionen, die du unter Einstellungen → Add-ons einschaltest. Admins wählen für die ganze Installation; Add-ons kommen geprüft von GitHub, halten sich auf Wunsch selbst aktuell, und beim Ausschalten fragt pinn., ob die Daten bleiben oder gehen (vorher mit Sicherung). Auch Pinnwand, Chat, Jahresrückblick, Sprachsteuerung & Widgets, Schule & Kita, Haustiere, Fahrzeuge, Ortung, Ausleihe, Terminabstimmung, Kinderseite & Sterne, Gesundheit, Zuhause, Sicherheit, Dienstplan, Baby sowie Home Assistant sind Add-ons – was du nicht brauchst, schaltest du aus. Selbst eins bauen? → [Add-on-Anleitung](addons/README.md#deutsch) |
 | 🧩 **Und mehr** | Familien-Pinnwand mit verschiebbaren Zetteln, globale Suche, Offline-Modus mit automatischem Abgleich, Dunkelmodus, iPad-Dashboard mit Profil-PINs, Gastzugang, Kindersicherung, und einzelne Menüs lassen sich mit Face ID, Fingerabdruck oder einer PIN sperren. |
 
 pinn. spricht **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi und 🇭🇺 Magyar**, passt Währung und Notrufnummern an deine Region an und wechselt zwischen den Begriffen **Familie** und **WG**. Ein Server kann mehrere Familien beherbergen, jede mit eigenen Admins.
@@ -225,7 +225,7 @@ pinn. wurde für Daten gebaut, die du nie einem Cloud-Dienst geben würdest: Kon
 - **Alle Daten liegen auf deinem NAS** in einer einzigen PocketBase-Datenbank. Es gibt keinen pinn.-Server und keine Telemetrie.
 - **Keine Skripte von fremden Servern.** Aller Code und alle Bibliotheken kommen von deinem NAS.
 - **Push-Nachrichten enthalten keine Inhalte.** Apple, Google und Mozilla liefern nur ein leeres Wecksignal; das Gerät holt die Nachricht dann von deinem NAS.
-- **Passwörter für iCloud und Google** werden verschlüsselt in einer gesperrten Sammlung gespeichert.
+- **Passwörter für iCloud, Google und CalDAV** werden verschlüsselt in einer gesperrten Sammlung gespeichert.
 - **Nicht aus dem Internet erreichbar.** Der Fernzugriff läuft über dein eigenes VPN.
 
 pinn. kontaktiert externe Dienste nur für Funktionen, die sie brauchen:
@@ -239,9 +239,10 @@ pinn. kontaktiert externe Dienste nur für Funktionen, die sie brauchen:
 | [OpenHolidays API](https://www.openholidaysapi.org) | Feiertage und Schulferien | wenn eine Heimadresse gesetzt ist |
 | [DuckDNS](https://www.duckdns.org) | HTTPS-Zertifikat und Adresse | falls eingerichtet |
 | iCloud / Google | Kalender und Kontakte | nur für Konten, die du verbindest |
+| Eigener CalDAV-Server | Kalender | nur Server, die der Hauptadmin erlaubt |
 | Google Gemini | Rezepte und Dokumente einlesen | nur wenn du einen API-Schlüssel hinzufügst |
 | jsDelivr | einmaliger Download von pdf.js und Tesseract | nur bei der Installation |
-| GitHub | Download von Add-ons | nur wenn ein Admin ein Add-on einschaltet oder aktualisiert |
+| GitHub | Download von Add-ons | wenn ein Add-on eingeschaltet oder aktualisiert wird – von einem Admin oder automatisch (nachts oder nach einem pinn.-Update, das eine neuere Add-on-Version braucht) |
 
 <a id="faq"></a>
 

@@ -64,7 +64,7 @@ Altijd bij je: pinn. installeer je op elke iPhone en Android-telefoon als een ge
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Startpagina met snelkoppelingen, gezinsleden, prikbord en weekplanning" width="240"></a><br><sub><b>Overzicht</b> – jouw dag in één oogopslag</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Gezinsagenda in dagweergave met afspraken en maaltijden" width="240"></a><br><sub><b>Agenda</b> – iCloud en Google in één weergave</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Gezinsagenda in dagweergave met afspraken en maaltijden" width="240"></a><br><sub><b>Agenda</b> – iCloud, Google en CalDAV in één weergave</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Gezinschat met een bericht, een gedeelde locatie en een spraakbericht" width="240"></a><br><sub><b>Chat</b> – end-to-end versleuteld, met spraakberichten en locatie</sub></td>
   </tr>
   <tr>
@@ -106,16 +106,16 @@ Tik op een plaatje om het op volledige grootte te openen.
 
 ## Wat pinn. kan
 
-- 📅 **Agenda** – gedeelde gezinsagenda, iCloud en Google koppelen, feestdagen en schoolvakanties. Datumstemmingen: stel meerdere data voor, elk profiel antwoordt Ja / Nee / Misschien en de winnende datum wordt een agenda-item.
+- 📅 **Agenda** – gedeelde gezinsagenda, iCloud, Google en een eigen CalDAV-server (Baïkal, Nextcloud …) koppelen, feestdagen en schoolvakanties. Datumstemmingen: stel meerdere data voor, elk profiel antwoordt Ja / Nee / Misschien en de winnende datum wordt een agenda-item. Weergaven: agenda, lijst, tijdlijn (een rij per persoon) en gesplitste weergave (een kolom per persoon) – met een lijn voor de huidige tijd en “Hierna”.
 - ✅ **Taken & huishouden** – taken, beurtenrooster, afval, schoonmaak, “Wie doet hoeveel?”. Een uitleenlijst houdt bij wie wat van wie heeft (huisgenoten of derden), met pushmeldingen tot het terug is.
 - 🍽️ **Maaltijden** – weekmenu, recepten importeren, voorraadkast met scanner, boodschappenlijst. E-bonnen (pdf) vinken de lijst af, vullen de voorraad aan en komen in Financiën. Kookmodus met timers en spraak, beoordelingen, notities, allergiehints, prijs per portie, collecties, afdrukken.
 - 💶 **Financiën** – uitgaven, budget, kassen met verrekening, contracten met opzegtermijnen, zakgeld. Bankafschriften kunnen als CSV worden geïmporteerd: inkomsten en uitgaven worden herkend en gecategoriseerd; vergelijkbare bestaande boekingen (zelfde bedrag binnen 7 dagen) worden getoond om te importeren of te negeren, en je kunt een periode uit het bestand kiezen.
 - 👨‍👩‍👧 **Gezin** – noodpassen, locatie, SOS, “Ik ga naar huis”, huisdieren, school en opvang
 - 🏠 **Huis & voertuigen** – meterstanden, kosten, renovatie, auto’s met tanken en APK, slim huis
-- 🎙️ **Spraakbesturing** – “Hé Siri, pinn”: toevoegen aan de boodschappenlijst, voorlezen, taken maken, horen wat er vandaag op het programma staat (met de app in het Nederlands antwoordt Siri voorlopig nog in het Engels)
-- 💬 **Chat** – gezins- en privéchat, end-to-end versleuteld, met push en leesvinkjes
+- 🎙️ **Spraakbesturing** 🔌 – “Hé Siri, pinn”: toevoegen aan de boodschappenlijst, voorlezen, taken maken, horen wat er vandaag op het programma staat (met de app in het Nederlands antwoordt Siri voorlopig nog in het Engels)
+- 💬 **Chat** 🔌 – gezins- en privéchat, end-to-end versleuteld, met push en leesvinkjes
 - 🔔 **Meldingen** – persoonlijke pushberichten op iPhone, iPad en Android en een meldingenbel met alle wijzigingen in het gezin
-- 🔌 **Add-ons** – extra functies die je inschakelt via Instellingen → Add-ons. Beheerders kiezen voor de hele installatie; add-ons komen gecontroleerd van GitHub, kunnen zichzelf bijwerken, en bij uitschakelen vraagt pinn. of de gegevens blijven of weg mogen (eerst met een back-up). Ook prikbord, chat, jaaroverzicht, spraakbediening & widgets, school & opvang, huisdieren, voertuigen, locatie, uitleen, datumstemmingen, kinderpagina & sterren, gezondheid, thuis, beveiliging en baby zijn add-ons – schakel uit wat je niet nodig hebt. Zelf een add-on bouwen? → [add-on-handleiding](addons/README.md) (Engels)
+- 🔌 **Add-ons** – extra functies die je inschakelt via Instellingen → Add-ons. Beheerders kiezen voor de hele installatie; add-ons komen gecontroleerd van GitHub, kunnen zichzelf bijwerken, en bij uitschakelen vraagt pinn. of de gegevens blijven of weg mogen (eerst met een back-up). Ook prikbord, chat, jaaroverzicht, spraakbediening & widgets, school & opvang, huisdieren, voertuigen, locatie, uitleen, datumstemmingen, kinderpagina & sterren, gezondheid, thuis, beveiliging, dienstrooster, baby en Home Assistant zijn add-ons – schakel uit wat je niet nodig hebt. Zelf een add-on bouwen? → [add-on-handleiding](addons/README.md) (Engels)
 - 🔒 Afzonderlijke menu's kunnen worden vergrendeld met Face ID, vingerafdruk of pincode.
 
 pinn. spreekt **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi en 🇭🇺 Magyar**, past valuta en alarmnummers aan je regio aan en schakelt tussen de termen **gezin** en **woongroep**. Eén server kan meerdere gezinnen bedienen, elk met eigen beheerders.

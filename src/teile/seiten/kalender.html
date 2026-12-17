@@ -9,7 +9,7 @@
             <button data-tk="common.today" id="todayBtn" class="px-3 h-9 rounded-full border border-ink/15 text-sm hover:bg-pine hover:text-white hover:border-pine transition">Today</button>
             <button id="nextPeriod" class="w-9 h-9 rounded-full border border-ink/15 hover:bg-pine hover:text-white hover:border-pine transition grid place-items-center" data-tk-attr="aria-label:cal.next" aria-label="Next">›</button>
           </div>
-          <h2 id="periodLabel" class="font-serif text-lg text-ink flex-1 min-w-0 text-center truncate px-1"></h2>
+          <h2 id="periodLabel" class="font-head text-lg text-ink flex-1 min-w-0 text-center truncate px-1"></h2>
           <div id="calendarTopRight" class="flex items-center gap-2 shrink-0">
             <div id="calendarModeToggle" class="hidden items-center gap-1 bg-ink/5 rounded-full p-1 text-xs shrink-0">
               <button data-tk="cal.day" type="button" data-mode="day" class="mode-btn px-2.5 py-1 rounded-full transition">Day</button>
@@ -17,9 +17,9 @@
               <button data-tk="cal.month" type="button" data-mode="month" class="mode-btn termine-only-mode px-2.5 py-1 rounded-full transition">Month</button>
               <button data-tk="cal.year" type="button" data-mode="year" class="mode-btn termine-only-mode px-2.5 py-1 rounded-full transition">Year</button>
             </div>
-            <button id="dayListToggleBtn" type="button" class="w-9 h-9 rounded-full border border-ink/15 hover:bg-pine hover:text-white hover:border-pine transition grid place-items-center text-sm" data-tk-attr="title:cal.toggleList;aria-label:cal.toggleList" title="Toggle list/timeline" aria-label="Toggle list/timeline">📋</button>
-            <button id="pollOpenBtn" data-addon-only="abstimmung" type="button" class="relative w-9 h-9 rounded-full border border-ink/15 hover:bg-pine hover:text-white hover:border-pine transition grid place-items-center text-sm" data-tk-attr="title:poll.title;aria-label:poll.title" title="Date polls" aria-label="Date polls">📊<span id="pollOpenBadge" class="hidden" style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#B5543C;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 3px"></span></button>
-            <button id="openAddEventModalBtn" class="w-9 h-9 rounded-full bg-pine text-white hover:bg-pine/90 transition grid place-items-center text-lg leading-none" data-tk-attr="title:cal.addEvent;aria-label:cal.addEvent" title="Add event" aria-label="Add event">+</button>
+            <button id="dayListToggleBtn" type="button" data-cln-mode="timeline" class="cln-modebtn w-9 h-9 rounded-full border border-ink/15 transition grid place-items-center text-sm" title="View: Calendar – tap to switch" aria-label="View: Calendar – tap to switch">🗓</button>
+            <span id="calLayerSlot" class="contents"></span>
+            <button id="openAddEventModalBtn" class="relative w-9 h-9 rounded-full bg-pine text-white hover:bg-pine/90 transition grid place-items-center text-lg leading-none" data-tk-attr="title:cal.addEvent;aria-label:cal.addEvent" title="Add event" aria-label="Add event">+<span id="calAddBadge" data-addon-only="abstimmung" class="cal-add-badge hidden"></span></button>
           </div>
         </div>
 
@@ -27,6 +27,9 @@
           <div id="memberChips" class="flex items-center gap-2 flex-wrap"></div>
         </div>
       </div>
+
+      <!-- Calendar page of an add-on (since 1.188.0): the add-on draws its bar here, e.g. the shift buttons of "dienstplan" -->
+      <div id="calHostBar" class="cal-host-bar hidden shrink-0"></div>
 
       <!-- Calendar body (week or month grid injected here) -->
       <div id="calendarBody" class="flex-1 min-h-0 w-full overflow-y-auto flex flex-col"></div>

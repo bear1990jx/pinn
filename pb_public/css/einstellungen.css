@@ -153,16 +153,6 @@ html.dark .set-card { background-color: #2E2C28; border-color: rgba(255,255,255,
 html.dark .set-body, html.dark .set-sub { border-top-color: rgba(255,255,255,0.08); }
 html.dark .set-hint { background: rgba(196,154,60,0.12); border-color: rgba(196,154,60,0.3); }
 html.dark .set-hint.ok { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
-/* In landscape (from tablet width) two columns, so the iPad/PC width is used sensibly.
-   The cards are distributed evenly to left/right once by JS (setMasonry) - measured in the
-   collapsed state. When expanding and collapsing every card stays in its column, only the cards
-   below it move. After collapsing, the distribution is therefore exactly as before.
-   Cards with "set-wide" ("Logged in as") span the full width above both columns. */
-#settingsView .set-pane.set-masonry { display: block; position: relative; max-width: 1100px; }
-.set-pane.set-masonry > * { position: absolute; left: 0; top: 0; margin: 0; width: calc(50% - 0.375rem); box-sizing: border-box; }
-.set-pane.set-masonry > .set-wide { width: 100%; }
-.set-pane.set-masonry.set-masonry-ready > * { transition: top .18s ease; }
-@media (prefers-reduced-motion: reduce) { .set-pane.set-masonry.set-masonry-ready > * { transition: none; } }
 
 /* ---------- Since 1.164.0: settings and account on one page ---------- */
 /* Guests (no settings): only the "Logged in as" card */
@@ -221,10 +211,19 @@ html.dark .net-check.is-home { background: rgba(233,196,106,.08); border-color: 
 .pa-backups summary { cursor: pointer; color: rgba(37,35,31,0.55); }
 .pa-modal { position: fixed; inset: 0; z-index: 460; background: rgba(37,35,31,0.35); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; }
 .pa-dialog { background: #fff; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); width: 100%; max-width: 420px; padding: 20px; animation: fadeIn .2s ease; }
-.pa-dialog h3 { font-family: Fraunces, Georgia, serif; font-size: 1.1rem; margin-bottom: 8px; }
+.pa-dialog h3 { font-family: var(--font-head); font-weight: 600; font-size: 1.1rem; margin-bottom: 8px; }
 .pa-dialog-text { font-size: 14px; line-height: 1.5; color: rgba(37,35,31,0.75); }
 .pa-dialog-btns { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .pa-dialog-btns .pa-btn { margin-top: 0; }
+.pa-dialog-text + .pa-dialog-text { margin-top: 10px; }
+/* lists in the dialog (permissions, add-ons built on each other – since 1.192.0) */
+.pa-dialog-list { margin: 6px 0 4px; padding-left: 1.1rem; list-style: disc; font-size: 14px; line-height: 1.5; color: rgba(37,35,31,0.85); }
+.pa-dialog-list li + li { margin-top: 2px; }
+.pa-dialog { max-height: calc(100vh - 2rem); overflow-y: auto; }
+.pa-perms { color: rgba(37,35,31,0.5); }
+.pa-zip { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(37,35,31,0.15); }
+html.dark .pa-dialog-list { color: rgba(237,234,226,0.85); }
+html.dark .pa-zip { border-top-color: rgba(237,234,226,0.15); }
 .pa-wait { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(37,35,31,0.55); font-size: 14px; padding: 40px 16px; }
 .pa-wait-ico { font-size: 36px; }
 html.dark .pa-row { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.10); }
@@ -238,3 +237,5 @@ html.dark .pa-btn.danger { color: #F08A85; border-color: rgba(214,69,69,0.5); }
 html.dark .pa-check input { accent-color: var(--dk-gold); }
 html.dark .pa-dialog { background: #25231F; color: rgba(237,234,226,0.92); }
 html.dark .pa-dialog-text { color: rgba(237,234,226,0.75); }
+/* Window "add-on is loading" (js/erweiterungskarte.js, since 1.189.0) – wheel and steps like the update of pinn. (.sm-spin, .sm-steps) */
+.pa-load-box { width: min(22rem, calc(100vw - 2rem)); padding: 1.6rem 1.3rem; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }

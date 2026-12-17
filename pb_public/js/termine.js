@@ -111,9 +111,11 @@ function fillEventForm(data) {
 
   document.getElementById('eventAllDay').checked = !!data.allDay;
   document.getElementById('eventStartDate').value = data.startDate || '';
-  document.getElementById('eventStartTime').value = data.startTime || '09:00';
+  // no time given (all-day appointment, new form): now, rounded up to 5 minutes, and one hour later (since 1.187.0)
+  const slot = zrNewSlot(data.startDate, 60);
+  document.getElementById('eventStartTime').value = data.startTime || slot.startTime;
   document.getElementById('eventEndDate').value = data.endDate || '';
-  document.getElementById('eventEndTime').value = data.endTime || '10:00';
+  document.getElementById('eventEndTime').value = data.endTime || (data.startTime ? zrPad((Number(data.startTime.slice(0, 2)) + 1) % 24) + data.startTime.slice(2, 5) : slot.endTime);
   updateEventAllDayFields();
   const startDT = getEventStartDT(), endDT = getEventEndDT();
   lastEventDurationMs = (startDT && endDT && endDT > startDT) ? (endDT - startDT) : 60 * 60000;
@@ -157,22 +159,41 @@ function fillEventForm(data) {
   document.getElementById('addEventStatus').textContent = '';
 }
 
+// Switch at the top of the event window (since 1.185.1): "New event" or "Date poll". The poll side is filled by the add-on
+// "abstimmung" (service calendar.pollPane); without the add-on the switch is hidden (data-addon-only).
+function evSegSet(mode) {
+  const poll = mode === 'poll' && !document.getElementById('addEventSeg').classList.contains('pa-off');
+  document.querySelectorAll('#addEventSeg [data-evseg]').forEach(b => {
+    const on = b.dataset.evseg === (poll ? 'poll' : 'event');
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.getElementById('addEventFormPane').classList.toggle('hidden', poll);
+  const pane = document.getElementById('addEventPollPane');
+  pane.classList.toggle('hidden', !poll);
+  document.getElementById('addEventModalTitle').textContent = tk(poll ? 'poll.title' : (editingEventHref ? 'event.edit' : 'event.new'));
+  if (poll && typeof paCall === 'function') paCall('calendar.pollPane', pane);
+}
+document.getElementById('addEventSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-evseg]');
+  if (b) evSegSet(b.dataset.evseg);
+});
 function openAddEventModal() {
   editingEventHref = null;
   editingEventUid = null;
+  document.getElementById('addEventSeg').classList.remove('hidden');
+  evSegSet('event');
   document.getElementById('addEventModalTitle').textContent = tk('event.new');
   document.getElementById('saveAddEvent').textContent = tk('event.createInCalendar');
   const d = new Date(); d.setDate(d.getDate() + dayOffset);
-  fillEventForm({ startDate: isoDate(d), endDate: isoDate(d), startTime: '09:00', endTime: '10:00' });
+  // the chosen day at the current time (rounded up to 5 minutes), one hour long (since 1.187.0; before: always 09:00–10:00)
+  fillEventForm(zrNewSlot(isoDate(d), 60));
   document.getElementById('addEventModal').classList.remove('hidden');
   armModalSnapshot('addEventModal');
 }
 document.getElementById('openAddEventModalBtn').addEventListener('click', () => openAddEventModal());
-document.getElementById('dayListToggleBtn').addEventListener('click', () => {
-  dayViewDisplayMode = dayViewDisplayMode === 'timeline' ? 'list' : 'timeline';
-  document.getElementById('dayListToggleBtn').textContent = dayViewDisplayMode === 'timeline' ? '📋' : '🗓';
-  renderCalendar();
-});
+// calendar → list → timeline → split view (since 1.185.0, js/kalenderbahnen.js)
+document.getElementById('dayListToggleBtn').addEventListener('click', () => clnCycleMode());
 function closeAddEventModal() { document.getElementById('addEventModal').classList.add('hidden'); }
 document.getElementById('cancelAddEvent').addEventListener('click', () => attemptCloseModal('addEventModal', closeAddEventModal));
 wireModalOutsideClick('addEventModal', closeAddEventModal);
@@ -236,11 +257,9 @@ function parseRawEventForEdit(icsText) {
       result.endDate = `${dEnd.getFullYear()}-${pad(dEnd.getMonth() + 1)}-${pad(dEnd.getDate())}`;
     }
   }
-  const assignMatch = result.notes.match(/Zugewiesen:\s*(.+)/);
-  if (assignMatch) {
-    const names = assignMatch[1].split(',').map(n => n.trim().toLowerCase()).filter(Boolean);
-    result.assigneeIds = members.filter(m => names.includes(memberLabelRaw(m).toLowerCase()) || names.includes(m.name.toLowerCase())).map(m => m.id);
-    result.notes = result.notes.replace(/\n*Zugewiesen:\s*.+/, '').trim();
+  if (parseAssignLine(result.notes).found) {
+    result.assigneeIds = membersOfAssignLine(result.notes).map(m => m.id);
+    result.notes = stripAssignedLine(result.notes);
   }
   return result;
 }
@@ -253,6 +272,8 @@ async function openEditEventModal(ev) {
     return;
   }
   closeEventDetail();
+  evSegSet('event');
+  document.getElementById('addEventSeg').classList.add('hidden'); // no date poll while an event is edited
   document.getElementById('addEventModalTitle').textContent = tk('event.loading');
   document.getElementById('saveAddEvent').disabled = true;
   document.getElementById('addEventModal').classList.remove('hidden');
@@ -294,7 +315,7 @@ document.getElementById('saveAddEvent').addEventListener('click', async () => {
   let notes = document.getElementById('eventNotesInput').value.trim();
   if (pendingEventAssignees.length) {
     const names = pendingEventAssignees.map(id => memberLabelRaw(memberById(id))).filter(Boolean);
-    if (names.length) notes = (notes ? notes + '\n\n' : '') + 'Zugewiesen: ' + names.join(', ');
+    if (names.length) notes = (notes ? notes + '\n\n' : '') + buildAssignLine(names);
   }
 
   const payload = {
@@ -335,6 +356,8 @@ document.getElementById('saveAddEvent').addEventListener('click', async () => {
   rebuildEvents();
   renderCalendar();
   renderTasks();
+  // event for add-ons (since 1.192.0): only what the form holds, never the address of the calendar
+  if (typeof paEmit === 'function') paEmit('event.saved', { title: payload.title, date: payload.startDate, time: payload.startTime || '', endDate: payload.endDate, endTime: payload.endTime || '', allDay: !!payload.allDay, isNew: !isEditing });
   await flushOutbox();
   notifyIfQueuedOffline();
 });

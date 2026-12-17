@@ -12,6 +12,8 @@ function checkDashboardIdle() {
   if (!isDashboardSession()) return;
   const minutes = dashboardTimeoutMinutes();
   if (!minutes) return;
+  // The nursery view (add-on "Baby") stays open until it is closed by hand (a tablet in the bedroom)
+  try { if (typeof paCall === 'function' && paCall('kidpage.keepOpen') === true) return; } catch (e) { /* add-on faulty: normal rule */ }
   if (Date.now() - dashLastActivity >= minutes * 60 * 1000) returnToDashboard();
 }
 function startDashboardIdleWatch() {
@@ -92,6 +94,7 @@ function applyRoleRestrictions() {
   } catch (e) { /* tasks not ready yet */ }
   document.querySelectorAll('#sidebar .nav-item').forEach(b => b.classList.toggle('hidden', !isViewAllowed(b.dataset.view)));
   navUpdateDividers();
+  if (typeof nbRefresh === 'function') nbRefresh(); // menu bar at the bottom follows the menus of the side menu (js/menueleiste.js, since 1.181.0)
   // kids' page only switched on meanwhile (e.g. by an admin on another device): show the kids' page
   try { if (familyRecordId) openKidsOnlyPageIfNeeded(); updateKidPageCloseButton(); } catch (e) { /* kids' page not ready yet */ }
   if (typeof currentView !== 'undefined' && currentView && familyRecordId && !isViewAllowed(currentView)) setView(firstAllowedView());

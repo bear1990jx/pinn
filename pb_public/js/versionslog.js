@@ -22,6 +22,120 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.192', datum: '11.12.2026', titel: 'pinn. öffnet sich für Add-on-Entwickler',
+    punkte: [
+      ['neu', 'Add-ons können eigene Knöpfe für die Menüleiste unten anbieten, zum Beispiel ein Kurzfenster. Du wählst sie unter Einstellungen → Menüleiste wie ein Menü, sie stehen auch unter „Mehr“. Add-ons können außerdem eine Zahl oder einen Punkt an ihren Menüpunkt setzen.'],
+      ['neu', 'Add-ons, die auf anderen Add-ons aufbauen: pinn. lädt die Grundlage zuerst und fragt beim Einschalten, ob sie mit eingeschaltet werden soll. Schaltest du eine Grundlage aus, fragt pinn., ob die darauf aufbauenden Add-ons mit ausgehen.'],
+      ['neu', 'Vor dem Einschalten zeigt pinn., was ein Add-on darf, zum Beispiel Aufgaben anlegen oder Mitteilungen senden. Fehler in Add-ons landen mit Namen im Fehlerprotokoll (Bereich „Add-ons“). Eigene Add-ons zum Ausprobieren lädst du unter Einstellungen → Add-ons als ZIP hoch.'],
+      ['info', 'Für Entwickler: feste Schnittstelle zum Kern (pinnAddon.api im Browser, pinn-schnittstelle.js auf dem Server) mit Ereignissen wie „Aufgabe erledigt“ oder „Artikel abgehakt“ (Schnittstelle 12).'],
+      ['fix', 'Kleinigkeiten: Bei Geburtstagen von heute schien „Ausblenden“ durch und überdeckte „Heute“. Das Finanz-Symbol zeigt jetzt die eingestellte Währung im Kreis. Schalter und Rollläden aus Home Assistant haben ihr Symbol.'],
+      ['neu', '1.192.1: Per ZIP lassen sich installierte Add-ons jetzt auch aktualisieren oder reparieren. pinn. vergleicht vorher und zeigt, was sich ändert. Die vorherige Version bleibt als Sicherung, mit „Zurück zu Version …“ springst du zurück. Add-ons von GitHub bleiben dabei mit GitHub verbunden.'],
+      ['fix', '1.192.2: Ausgeschaltete Add-ons mit eigenem Bereich (z. B. Schule & Kita, Haustiere) zeigen nach „Daten löschen“ nicht mehr „Noch 1 Eintrag vorhanden“, leere Bereiche zählen nicht mehr mit. Auf Android-Tablets im Querformat schließt sich in der installierten App die Tastatur nicht mehr sofort, weil die Seite beim Tippen nicht mehr neu aufgebaut wird.'],
+    ],
+  },
+  {
+    v: '1.191', datum: '09.12.2026', titel: 'Baby: Baden, Aktivitäten, Meilensteine, Warnungen und Kinderzimmer',
+    punkte: [
+      ['neu', 'Baby 1.2.0: Neue Reiter „Baden“, „Aktivitäten“ und „Meilensteine“. Baden mit einem Tipp (Vollbad, Waschen, Abwischen, mit Seife oder Shampoo), Aktivitäten mit Stoppuhr oder nachtragen, Meilensteine mit Vorschlägen und dem Alter des Kindes dazu. Alle drei lassen sich je Kind ein- und ausschalten.'],
+      ['neu', 'Baby 1.2.0: Im Reiter „Medizin“ gibt es jetzt Gaben: Name, Dosis, Einheit und ein Mindestabstand. „Gabe“ trägt dieselbe Medizin mit einem Tipp noch einmal ein und zeigt, ab wann die nächste Gabe frühestens möglich ist. Der Abstand erinnert nur, er sperrt nichts.'],
+      ['neu', 'Baby 1.2.0: Warnschwellen je Kind (zum Beispiel „seit 4 Stunden nicht gefüttert“, „seit 4 Stunden keine neue Windel“). Die Warnung erscheint auf der Übersicht und als Mitteilung. Solange das Kind schläft, gibt es keine Fütterungswarnung.'],
+      ['neu', 'Baby 1.2.0: Mitteilung, wenn jemand anderes etwas einträgt oder ein Schlaf beginnt oder endet. Jede Person stellt im Kind-Popup selbst ein, was sie bekommen möchte.'],
+      ['neu', 'Baby 1.2.0: Kinderzimmer-Ansicht für die Nacht: dunkel, große Uhr, große Knöpfe für Fütterung, Abpumpen, Windel und Schlaf, der Bildschirm bleibt an. Sie öffnet sich mit einem Tipp auf das Familienmitglied, das mit dem Baby verknüpft ist. Danach brauchst du die privaten Add-ons „Baby+“ und „Kinderzimmer“ nicht mehr.'],
+      ['info', 'Für Entwickler: Add-ons können die Kinderseite eines Familienmitglieds übernehmen (Schnittstelle 11, Dienste „kidpage.*“).'],
+    ],
+  },
+  {
+    v: '1.190', datum: '09.12.2026', titel: 'Arzttermine fürs Baby',
+    punkte: [
+      ['neu', 'Baby 1.1.0: Neuer Reiter „Medizin“. Ärzte des Kindes mit Telefon und Adresse, dazu Arzttermine mit Anlass. Wer bringt und wer abholt, wählst du aus der Familie oder tippst einen Namen ein, z. B. Oma. Der Termin landet im Familienkalender beim Kind und bei allen, die bringen oder abholen. „Medikamentengabe öffnen“ führt zur Gesundheitsseite des Kindes, „Zurück“ wieder zum Baby.'],
+      ['neu', 'Kalender: Überlappende Termine liegen jetzt übereinander statt schmal nebeneinander. Der spätere Termin rückt ein Stück nach rechts. Beginnen beide fast gleichzeitig, rutscht sein Text eine Zeile tiefer, damit beide Titel lesbar bleiben.'],
+      ['neu', 'Dienstplan 2.2.0: In den Einstellungen wählst du, in welcher Ansicht sich der Dienstplan öffnet (Tag, Woche, Monat oder Jahr). Vorausgewählt ist Monat.'],
+      ['neu', 'Schule & Kita 1.2.0: Bringen und Abholen geht jetzt mit mehreren Personen, auch mit Namen ohne Profil wie Oma.'],
+      ['fix', 'Baby: Die Uhrzeiten über dem Ring öffnen das Rädchen wieder mit der eingetragenen Zeit statt mit 00:00. Steht dort noch nichts, ist die aktuelle Uhrzeit vorausgewählt.'],
+      ['info', 'Für Entwickler: Kalender-Seiten von Add-ons wählen ihre Startansicht, und Add-ons schreiben Termine mit eigener UID in einen Kalender der Familie (Schnittstelle 10).'],
+    ],
+  },
+  {
+    v: '1.189', datum: '09.12.2026', titel: 'Dienstplan im Alltag',
+    punkte: [
+      ['neu', 'Dienstplan 2.1.0: Am Handy steht der Kalender oben und die Dienste unten. Die Dienstleiste lässt sich aufklappen – eingeklappt siehst du nur die Dienste als farbige Symbol-Knöpfe (seitlich scrollbar), dazu ＋, Anpassen, Rotation und ⚙️ für die Einstellungen. „Zurück“ aus den Einstellungen führt wieder in den Dienstplan.'],
+      ['neu', 'Dienstplan: Im Kalender stellst du mit zwei Schiebern ein, ob das Symbol erscheint und ob Kürzel oder der ausgeschriebene Name. Dienste über Mitternacht stehen jetzt nur am Starttag – auf Wunsch an beiden Tagen. Die Jahresansicht färbt die Tage in der Dienstfarbe (bei „Alle“ mit Punkten der anderen).'],
+      ['neu', 'Dienstplan: Der Kurzbefehl öffnet ein kleines Fenster mit den Schichten von heute und morgen; darunter trägst du deine Schicht für heute, morgen oder übermorgen ein. Wird ein Dienst geändert, wählst du, ob vergangene, künftige, beide oder nur neue Einträge die Änderung übernehmen.'],
+      ['info', 'Lädt ein Add-on (Einschalten oder Aktualisieren), zeigt ein Fenster mit Rädchen die Schritte, bis pinn. nach dem Neustart wieder da ist.'],
+      ['fix', 'Kleinigkeiten: Pfeile ‹ › neben „Heute“ jetzt auch am Handy; Baby und Kalender-Seiten reichen bis ganz nach unten (rutscht die Menüleiste weg, wächst der Kalender nach); Frei und Krank haben ihr Symbol; im Dienstplan kein Essen mehr in Woche, Monat und Jahr.'],
+    ],
+  },
+  {
+    v: '1.188', datum: '08.12.2026', titel: 'Dienstplan als Add-on',
+    punkte: [
+      ['neu', 'Neu: Add-on „Dienstplan“ mit eigenem Menüpunkt. Die Seite ist der pinn.-Kalender mit allen Ansichten (Tag, Woche, Monat, Jahr, Timeline, Split View), nur mit Diensten. Dienste mit Symbol, Farbe und Zeiten legst du im Fenster an, Standard-Dienste gibt es mit einem Tipp. Dienst wählen und Tage antippen trägt ein. Die Rotation wiederholt einen Rhythmus bis zu 365 Tage. Dazu kommen die Stunden des Monats und „Gemeinsam frei“. Die erste Fassung hat ein pinn.-Nutzer gebaut und geteilt – danke!'],
+      ['neu', 'Neu: Der Knopf 🕒 neben dem Ansicht-Knopf blendet die Dienste im Kalender bei der richtigen Person ein, als Symbol, Kürzel oder beides. Unter Einstellungen → Kalender & Alltag → Kalender → Dienstplan legst du fest, mit wem du deinen Plan teilst, und in welchen Kalender (iCloud, Google, CalDAV oder neuer pinn.-Kalender) deine Dienste zusätzlich eingetragen werden.'],
+      ['info', 'Rädchen: Beim Baby-Schlaf startet ein neuer Schlaf jetzt bei der aktuellen Uhrzeit statt bei der Zeit des letzten Schlafs (Baby 1.0.3). Vorhandene Einträge öffnen weiter mit ihrer eigenen Zeit.'],
+      ['info', 'Für Entwickler: Add-ons können eine Kalender-Seite haben und eigene Einträge und Ebenen-Knöpfe im Kalender anbieten (Schnittstelle 8).'],
+      ['neu', '1.188.1: Schule & Kita (Add-on 1.1.0): Ein Kind kann jetzt mehrere Einträge haben – Schule, Kita, Hort/Betreuung oder Kurs/Verein, jeder mit eigenem Plan, eigenen Zeiten und eigenem Bringen & Abholen. Hausaufgaben, Elternbriefe und Schließtage ordnest du mit „Gehört zu“ zu. Neu ist auch die A/B-Woche für Stundenpläne, die jede Woche wechseln. Die Karte „Heute / Morgen“ zeigt eine Zeile je Eintrag.'],
+      ['fix', '1.188.1: Seiten wie Aufgaben, Einkauf, Familie oder Dienstplan reichen wieder bis ganz nach unten – nach dem Besuch der Übersicht blieb mit der Menüleiste unten ein leerer Streifen. Dienstplan 2.0.1: Neue Dienste und Einträge verschwanden sofort wieder, und übernommene Pläne des alten Add-ons wurden nach einer Minute geleert. Behoben – danke für die genaue Meldung aus der Community. Geleerte Pläne werden beim nächsten Start einmal aus den alten Dateien wiederhergestellt.'],
+    ],
+  },
+  {
+    v: '1.187', datum: '08.12.2026', titel: 'Kalender bis zum Boden, Monat in Timeline und Split View',
+    punkte: [
+      ['neu', 'Neu: Timeline und Split View gibt es jetzt auch für den ganzen Monat. In der Split View stehen die Tage untereinander, in der Timeline nebeneinander. Man scrollt bis zum 31., beim Öffnen steht heute vorne. Ein Tippen auf einen Tag öffnet ihn in derselben Ansicht.'],
+      ['info', 'Neue Termine beginnen jetzt zur aktuellen Uhrzeit, aufgerundet auf 5 Minuten (z. B. 11:27 → 11:30 bis 12:30). Vorher standen sie immer auf 09:00. Ein leeres Feld öffnet das Rädchen ebenso bei „jetzt“, ein ausgefülltes Feld mit seinem Wert. Der Knopf „Jetzt“ nimmt die genaue Uhrzeit.'],
+      ['fix', 'Der Kalender in der Übersicht reicht jetzt bis ganz nach unten, auch mit der Menüleiste: Er endet direkt über der Leiste statt mit einem leeren Streifen. Eine Zeile mit vielen Einträgen macht die anderen Zeilen nicht mehr genauso hoch, die Mahlzeiten bleiben sichtbar.'],
+    ],
+  },
+  {
+    v: '1.186', datum: '07.12.2026', titel: 'Medaillen, Müll-Hinweis und Baby-Kurzbefehle',
+    punkte: [
+      ['neu', 'Neu: Serien & Medaillen. Wer mehrere Tage am Stück alle Aufgaben des Tages erledigt, bekommt eine Medaille – nach 3, 7, 30, 100, 200 und 300 Tagen, nach einem Jahr und dann alle 100 Tage, mit Animation, dem Symbol des Bereichs und der Zahl der Tage. Mit den Add-ons zählen auch Trinkziel, Medikamente und die Routinen der Kinder. Ein- und ausschalten pro Profil unter Einstellungen → Darstellung → Serien & Medaillen.'],
+      ['neu', 'Neu: Das Familien-Dashboard zeigt auf der Profilauswahl, welche Tonnen heute und morgen abgeholt werden (Einstellungen → Verwaltung → Dashboard, abschaltbar).'],
+      ['neu', 'Neu: Wecker im Kochmodus stellt man mit dem Rädchen ein (Stunden, Minuten, Sekunden – auch eintippen). Klingelt einer, erscheint oben ein Banner mit ×; der Wecker vibriert, wo das Gerät es kann, und klingelt auf dem iPhone auch im Stumm-Modus (Safari 16.4 oder neuer).'],
+      ['neu', 'Neu: Baby-Add-on – ein Kurzbefehl je Bereich (Schlaf, Füttern, Windeln, Wachstum, Bauchlage, Temperatur, Notiz) mit kleinem Schnellfenster.'],
+      ['info', 'Hilfe und Tutorial überarbeitet, mit neuem Kapitel „Add-ons“. Die Einstellungs-Menüs sehen aus wie die Kacheln der Aufgaben, der gewählte Bereich hat links innen einen blauen Balken. Admins finden ihre geschützten Einstellungen jetzt auch über die globale Suche.'],
+      ['info', 'Überall die neue Schrift: Die alte Serifenschrift ist aus pinn. verschwunden (Kalenderzahlen, Überschriften).'],
+      ['fix', 'Kleinigkeiten: Das geplante Essen steht am Tag nebeneinander und rutscht ganz an den unteren Rand, oben und unten blitzt das nächste Feld hervor; das Rädchen öffnet auf dem Handy nicht mehr zusätzlich die Eingabe des Geräts; eine halb ausgefüllte Terminabstimmung fragt auch beim Tippen daneben, bevor sie verworfen wird.'],
+    ],
+  },
+  {
+    v: '1.185', datum: '06.12.2026', titel: 'Timeline und Split View im Kalender',
+    punkte: [
+      ['neu', 'Neu: Der Kalender hat zwei weitere Ansichten. Die Timeline zeigt jede Person in einer eigenen Zeile, die Zeit läuft von links nach rechts. Die Split View zeigt jede Person in einer eigenen Spalte. Termine ohne Person und Termine für alle stehen bei „Alle“. Eine rote Linie zeigt die aktuelle Uhrzeit und läuft mit.'],
+      ['neu', 'Neu: Über der Timeline steht ein Feld „Jetzt“ und „Als Nächstes“ mit den laufenden und den nächsten Terminen – auf dem Handy höchstens zwei, auf Tablet und PC höchstens drei, der Rest als „+ weitere“.'],
+      ['info', 'Der Knopf oben rechts im Kalender schaltet jetzt durch Kalender, Liste, Timeline und Split View – jede Ansicht mit eigenem Symbol und eigener Farbe. Auf Tablet und PC gibt es beide Ansichten auch für die Woche (Personen × Tage), auf dem Handy für den Tag. Unter Einstellungen → Darstellung lassen sich alle vier als Standard wählen.'],
+      ['neu', '1.185.1: Datum und Uhrzeit stellt man überall mit einem Rädchen ein (wie beim Wecker) – oben steht der Wert und lässt sich auch eintippen. Die Terminabstimmung steckt jetzt im Fenster „+ Termin“: oben schaltet ein Regler zwischen „Neuer Termin“ und „Terminabstimmung“, die Zahl offener Abstimmungen steht am „+“. Die Mahlzeiten liegen in allen Ansichten unten am Kalender, als blaue Balken mit gut sichtbaren Symbolen; nach zwei Mahlzeiten wird gescrollt, und die Mahlzeit der aktuellen Tageszeit steht von selbst oben. Die Timeline zeigt jeden Termin mit vollem Titel. Kleinigkeiten: die Wochenansicht als Liste reicht bis zum Boden, die Fehlermeldungen der Terminabstimmung sind übersetzt, und die Zeile „Zugewiesen:“ in den Termin-Notizen steht in der Sprache des Profils (alle Sprachen werden erkannt).'],
+    ],
+  },
+  {
+    v: '1.184', datum: '06.12.2026', titel: 'Neue Einstellungen und Zurück-Taste',
+    punkte: [
+      ['neu', 'Neu: Die Einstellungen haben ein Menü – Mein Profil, Darstellung, Startseite, Benachrichtigungen, Familie, Kalender & Alltag, Haus & Technik, Verwaltung sowie Hilfe & Info, jeweils mit Zwischenüberschriften. Ein Tipp öffnet genau die passende Einstellung, oben findet die Suche jede Einstellung, und der Dunkelmodus lässt sich direkt in der Liste schalten. Auf dem PC und dem Tablet steht das Menü links daneben. Die Vorlage dafür hat ein pinn.-Nutzer als eigenes Add-on gebaut und geteilt – danke!'],
+      ['neu', 'Neu: Die Zurück-Taste des Handys und des Browsers schließt zuerst ein offenes Fenster, dann das Seitenmenü, geht in den Einstellungen eine Ebene zurück und danach zur vorherigen Seite. Auf der Übersicht verlässt sie pinn. wie gewohnt. Auch diese Idee stammt aus einem geteilten Add-on der Community – danke!'],
+      ['info', 'Für Add-ons: Eigene Einstellungs-Karten können angeben, in welchem Bereich des Menüs sie stehen und unter welchen Suchwörtern man sie findet; Add-ons können außerdem eigene Ebenen für die Zurück-Taste anmelden (Schnittstelle Version 7).'],
+    ],
+  },
+  {
+    v: '1.183', datum: '06.12.2026', titel: 'Aufgeräumt',
+    punkte: [
+      ['info', 'Aufgeräumt: Die letzten Stile von Chat, Fahrzeugen, Gesundheit, Haustieren, Kinderseite, Ortung sowie Schule & Kita lagen noch in pinn. selbst und sind jetzt in den Add-ons. pinn. wird dadurch etwas kleiner, und wer ein Add-on ausschaltet, lädt seine Stile nicht mehr mit. Die passenden Add-on-Versionen (1.0.1) holt pinn. nach dem Update von selbst – auch wenn „Automatisch aktuell halten“ aus ist.'],
+      ['info', 'Kleinigkeiten: Die READMEs kennzeichnen Funktionen, die Add-ons sind, mit 🔌 und nennen beim Datenschutz auch die automatischen Add-on-Updates.'],
+    ],
+  },
+  {
+    v: '1.182', datum: '05.12.2026', titel: 'Eigener Kalender-Server (CalDAV)',
+    punkte: [
+      ['neu', 'Neu: Kalender vom eigenen CalDAV-Server – z. B. Baïkal, Radicale oder Nextcloud. Unter Einstellungen → Kalender → Kalender hinzufügen gibt es neben iCloud und Google jetzt „CalDAV“: Serveradresse, Benutzername und Passwort eintragen, dann je Kalender „Für mich“ oder „Familie“ anhaken. Termine kommen alle 15 Minuten (und bei „Jetzt aktualisieren“) in pinn. an; Anlegen, Ändern und Löschen gehen direkt an den Server. Jedes Profil kann ein eigenes CalDAV-Konto verbinden.'],
+      ['info', 'Sicher von Anfang an: pinn. spricht nur Server an, die der Hauptadmin in der Einrichtung unter „Erweitert“ freigibt („Erlaubte CalDAV-Server“, oder PINN_CALDAV_HOSTS in der .env) – ohne Eintrag bleibt CalDAV aus. Nur HTTPS; ohne HTTPS nur Heimnetz-Adressen, die ausdrücklich mit http:// in der Liste stehen. Das Passwort liegt verschlüsselt nur auf eurem NAS. Anmeldung mit „Basic“ oder „Digest“ – Baïkal läuft ohne Umstellen. pinn. lädt Termine nur, wenn sich im Kalender etwas geändert hat.'],
+      ['fix', '1.182.1: CalDAV fand bei manchen Installationen keinen Server („Unter dieser Adresse wurde kein CalDAV-Server gefunden“), weil pinn. die Antworten des Servers als leer las. Behoben – danke für den Hinweis aus der Community. Baïkal, Radicale, Nextcloud & Co. werden jetzt gefunden.'],
+    ],
+  },
+  {
+    v: '1.181', datum: '05.12.2026', titel: 'Menüleiste unten',
+    punkte: [
+      ['neu', 'Neu: eine Menüleiste am unteren Bildschirmrand mit 3 bis 5 Menüs, die jede Person selbst zusammenstellt (Einstellungen → Menüleiste). Einstellbar je Profil: an/aus, auf welchen Geräten (Handy, Tablet, PC) und ob sie die Seitenleiste ergänzt oder ersetzt. Beim Ersetzen verschwindet der ☰-Knopf und „Mehr“ öffnet alle Menüs – auch die der Add-ons –, die Einstellungen und die Suche.'],
+      ['info', 'Auf dem Handy ist die Leiste nach dem Update eingeschaltet und zeigt zunächst nur „Einrichten“ – ein Tipp darauf führt direkt in die Einstellungen. Sie gleitet beim Herunterscrollen weg, kommt beim Hochscrollen zurück, verdeckt am Seitenende nichts und verschwindet, solange die Tastatur offen ist. Gäste, Kindersicherung und Menüsperre gelten wie in der Seitenleiste; Zahlen wie ungelesene Chats stehen am Symbol.'],
+    ],
+  },
+  {
     v: '1.180', datum: '05.12.2026', titel: 'Sicherheit wird ein Add-on',
     punkte: [
       ['neu', 'Sicherheit ist jetzt ein Add-on (Stufe 4 der Aufteilung, Teil 5 – damit ist Stufe 4 fertig): die Kachel „Sicherheit“ in der Übersicht mit dem Zusperr-Knopf, die Leiste unten am Familien-Dashboard, Einstellungen → Admin → Sicherheit mit den Gruppen aus Home Assistant und der Abend-Check per Push. Wer es nicht braucht, schaltet es unter „Einstellungen → Add-ons“ aus – dann verschwinden Kachel, Leiste und Karte.'],

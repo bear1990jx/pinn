@@ -142,9 +142,11 @@ function readAufgabenCache() {
 function newOfflineEventUid() {
   return 'pinn-' + Date.now() + '-' + newRecordId().slice(0, 8);
 }
-function queueEventCreate(payload) {
+// uid (optional, since 1.190.0): a fixed UID for the new event, e.g. from an add-on that wants to find it again
+function queueEventCreate(payload, uid) {
   const list = outboxRead();
-  list.push(outboxNewOp({ kind: 'event-create', uid: newOfflineEventUid(), payload }));
+  const own = typeof uid === 'string' && /^pinn-[A-Za-z0-9-]{4,80}$/.test(uid) ? uid : '';
+  list.push(outboxNewOp({ kind: 'event-create', uid: own || newOfflineEventUid(), payload }));
   outboxReplaceOwn(list);
 }
 function queueEventUpdate(href, uid, payload) {
@@ -173,6 +175,53 @@ function queueEventDelete(href) {
   }
   outboxReplaceOwn(list);
 }
+/* ---------- Appointments of add-ons (since 1.190.0) ----------
+   An add-on writes an appointment into a calendar of the family with a UID of its own ("pinn-<add-on>-<id>") and changes
+   or deletes it later by that UID - the same queue as the event form, so it also works offline.
+   payload = the fields of the event form: { title, calendarName, allDay, startDate, startTime, endDate, endTime, location,
+   notes, url, repeat, repeatInterval, repeatEnd, repeatCount, repeatUntil, alert }. */
+function calEventHrefByUid(uid) {
+  if (!uid) return '';
+  if (outboxRead().some(op => op.kind === 'event-create' && op.uid === uid)) return OFFLINE_EVENT_PREFIX + uid;
+  const ev = (Array.isArray(events) ? events : []).find(e => e && e.pinnHref && String(e.id || '').indexOf('ics-' + uid + '-') === 0);
+  return ev ? ev.pinnHref : '';
+}
+// Writes (new) or changes (known UID) the appointment; returns false when the UID is not valid
+function calAddonEventSave(uid, payload) {
+  if (typeof uid !== 'string' || !/^pinn-[A-Za-z0-9-]{4,80}$/.test(uid) || !payload || !payload.calendarName) return false;
+  const href = calEventHrefByUid(uid);
+  const full = Object.assign({ allDay: false, location: '', notes: '', url: '', repeat: 'none', repeatInterval: 1, repeatEnd: 'never', repeatCount: 1, repeatUntil: '', alert: 'none' }, payload);
+  // the calendar of a known appointment changed: delete it there and write it new into the other calendar
+  const known = href && !href.startsWith(OFFLINE_EVENT_PREFIX) ? (events || []).find(e => e.pinnHref === href) : null;
+  if (known && known.pinnCalName && known.pinnCalName !== full.calendarName) { queueEventDelete(href); queueEventCreate(full, uid); }
+  else if (href) queueEventUpdate(href, uid, full);
+  else queueEventCreate(full, uid);
+  calAddonEventsChanged();
+  return true;
+}
+// Deletes the appointment of the UID; returns false when it is not known on this device (yet)
+function calAddonEventDelete(uid) {
+  const href = calEventHrefByUid(uid);
+  if (!href) return false;
+  queueEventDelete(href);
+  calAddonEventsChanged();
+  return true;
+}
+function calAddonEventsChanged() {
+  try { rebuildEvents(); if (calIsEventsPage()) renderCalendar(); } catch (e) { /* drawn again later */ }
+  flushOutbox().catch(() => { /* sent later */ });
+}
+// The calendars an appointment can be written into: [{ value, label, group: 'family'|'shared'|'mine' }] - like the event form
+function calWritableCalendars() {
+  const out = [];
+  const srcTag = c => c.quelle === 'apple' ? ' · iCloud' : c.quelle === 'google' ? ' · Google' : '';
+  try { (appleCalendar.selectedCalendars || []).forEach(n => out.push({ value: n, label: n, group: 'family' })); } catch (e) { /* not set up */ }
+  try {
+    (pinnCals || []).filter(c => !c.nurLesen).forEach(c => out.push({ value: PINN_CAL_PREFIX + c.id, label: (c.geteilt ? '' : '🔒 ') + c.name + srcTag(c), group: c.geteilt ? 'shared' : 'mine' }));
+  } catch (e) { /* none */ }
+  return out;
+}
+
 function pendingEventOpForHref(href) {
   const ops = outboxRead();
   if (href.startsWith(OFFLINE_EVENT_PREFIX)) {
@@ -229,16 +278,24 @@ function rebuildEvents() {
   let school = [];
   try { school = paCall('school.calendarEvents') || []; } catch (e) { school = []; } // add-on "School & daycare" (since 1.173.0)
   try { school = school.concat(tripCalendarEvents()); } catch (e) { /* lists not loaded yet */ }
-  const extra = homeCalendarEvents().concat(muellCalendarEvents(), school); // Public & school holidays (Home), waste calendar, school & daycare
+  // add-ons with entries of their own (since 1.188.0): provides 'calendar.events' → [event, …] (pinnHoliday 'addon', pinnColor,
+  // pinnBadge, read only) and 'calendar.hide' → function (event) that returns true for events the add-on shows itself
+  let addonEvents = [], hides = [];
+  if (typeof paCallAll === 'function') {
+    try { paCallAll('calendar.events').forEach(l => { if (Array.isArray(l)) addonEvents = addonEvents.concat(l.filter(x => x && x.id && x.date)); }); } catch (e) { addonEvents = []; }
+    try { hides = paCallAll('calendar.hide').filter(f => typeof f === 'function'); } catch (e) { hides = []; }
+  }
+  const visible = (list) => hides.length ? list.filter(ev => !hides.some(h => { try { return h(ev); } catch (e) { return false; } })) : list;
+  const extra = homeCalendarEvents().concat(muellCalendarEvents(), school, addonEvents); // Public & school holidays (Home), waste calendar, school & daycare, add-ons
   const ops = outboxRead().filter(op => op.kind === 'event-create' || op.kind === 'event-update' || op.kind === 'event-delete');
-  if (!ops.length) { events = extra.length ? eventsServer.concat(extra) : eventsServer; return; }
+  if (!ops.length) { events = visible(extra.length ? eventsServer.concat(extra) : eventsServer); return; }
   const replaced = new Set(ops.filter(op => op.kind !== 'event-create').map(op => op.href));
   let list = eventsServer.filter(e => !replaced.has(e.pinnHref));
   ops.forEach(op => {
     if (op.kind === 'event-create') list = list.concat(pendingEventsFromPayload(op.payload, op.uid, OFFLINE_EVENT_PREFIX + op.uid));
     else if (op.kind === 'event-update') list = list.concat(pendingEventsFromPayload(op.payload, op.uid, op.href));
   });
-  events = extra.length ? list.concat(extra) : list;
+  events = visible(extra.length ? list.concat(extra) : list);
 }
 
 // Cache the calendar file on the device (Cache Storage, otherwise localStorage)

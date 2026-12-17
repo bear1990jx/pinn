@@ -9,7 +9,7 @@
 /* ---------- Personal design per profile (across devices, pb_hooks/design.pb.js) ----------
    Stored in the own profile: { werte: {...}, stand: <ms> }. The server always keeps the newer
    state. Settings changed offline are remembered locally and sent later. */
-const DESIGN_VIEW_MODES = ['timeline', 'list'];
+const DESIGN_VIEW_MODES = ['timeline', 'list', 'rows', 'split']; // calendar, list, timeline, split view (since 1.185.0)
 const DESIGN_VIEW_SCOPES = ['both', 'uebersicht', 'termine'];
 let familyDesign = null;
 let personalDesign = { werte: {}, stand: 0 };
@@ -66,6 +66,8 @@ function applyPersonalDesign() {
   // Winter & Christmas look (js/winterzeit.js), on unless switched off in the profile
   if (typeof seasonLoad === 'function') seasonLoad(w);
   applyOverviewPrefs(w);
+  if (typeof nbApplyPrefs === 'function') nbApplyPrefs(w); // menu bar at the bottom (js/menueleiste.js, since 1.181.0)
+  if (typeof srApplyPrefs === 'function') srApplyPrefs(w); // streaks & medals (js/serien.js, since 1.186.0)
   finDepotsOut = Array.isArray(w.finDepotsOut) ? w.finDepotsOut.filter(x => typeof x === 'string' && x).slice(0, 30) : [];
   try { if (currentView === 'finanzen' && finTab === 'sparen' && finance) renderSavings(); } catch (e) { /* finance not ready yet */ }
   updateThemeColorMeta();
@@ -126,6 +128,10 @@ function currentDesignValues() {
     ovShortcutsRowsTablet: typeof kzRows !== 'undefined' ? kzRows.tablet : 'multi',
     // Savings: depots hidden from the total overview
     finDepotsOut: finDepotsOut.slice(0, 30),
+    // Menu bar at the bottom (js/menueleiste.js, since 1.181.0): on/off, devices, add/replace, chosen menus
+    ...(typeof nbDesignValues === 'function' ? nbDesignValues() : {}),
+    // Streaks & medals (js/serien.js, since 1.186.0): state per source and areas switched off
+    ...(typeof srDesignValues === 'function' ? srDesignValues() : {}),
     // Language of the app (pinnLangCode: stored on the device or currently active)
     sprache: pinnLangCode(),
     // Country, currency, number format and emergency numbers (Settings → Language & region)

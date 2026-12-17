@@ -1,6 +1,6 @@
 {
   "id": "gesundheit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minCore": "1.178.0",
   "icon": "❤️",
   "name": {
@@ -79,7 +79,7 @@
     },
     {
       "path": "pb_public/css/gesundheit.css",
-      "sha256": "0452fdd84b5491384f38ba33fa9480ae8df23c7842b02d53843390b08cd858de"
+      "sha256": "061d6f2eb5d455fbb65abf1105f86ee6333a24cd6bf13fbfd6d9ee9ae1e33d5f"
     },
     {
       "path": "pb_public/i18n/gesundheit.cs.js",
@@ -163,7 +163,7 @@
     },
     {
       "path": "pb_public/js/gesundheit.js",
-      "sha256": "7e8f16a6288c2bee21e6b7ba2f9d1d6709c32c851fca7accd3eb5f3d5af552fc"
+      "sha256": "786411206af8d19fb2ba679e14854713058523c7d8c07a5b93fe6c9c2398e88d"
     }
   ]
 }
