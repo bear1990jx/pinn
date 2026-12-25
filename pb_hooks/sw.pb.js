@@ -117,8 +117,9 @@ function withTimeout(promise, ms) {
 // App page: always fresh from the server first, without a connection the most recently loaded version
 async function appShell(req) {
   const cache = await caches.open(SHELL_CACHE);
-  // Keep the navigation request so the browser can follow an authentication redirect as a page.
-  const network = fetch(req).then(res => {
+  // Keep the navigation request so the browser can follow an authentication redirect as a page (its redirect mode stays
+  // "manual"). no-store: the page has no Cache-Control header, the browser could otherwise answer with an old copy.
+  const network = fetch(req, { cache: 'no-store' }).then(res => {
     if (res && (res.type === 'opaqueredirect' || res.redirected || res.status === 401 || res.status === 403)) return res;
     if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
     cache.put(SHELL_URL, res.clone()).catch(() => { /* ignore */ });
