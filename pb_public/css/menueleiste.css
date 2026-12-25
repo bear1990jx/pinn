@@ -63,8 +63,8 @@ body.nb-on.nb-away .nb-lift { margin-bottom: env(safe-area-inset-bottom, 0px) !i
    stays the same and the bar does not flicker at the end of the list. */
 body.nb-on :is(#shoppingAddBar, #listsDetailScroll + div) { transition: margin-bottom .26s ease; }
 body.nb-on:not(.nb-away):not(.kb-open):not(.sidebar-open) :is(#shoppingAddBar, #listsDetailScroll + div) { margin-bottom: var(--nb-h); }
-body.nb-on :is(#shoppingDetail > .overflow-y-auto, #listsDetailScroll) { padding-bottom: 1rem !important; scroll-padding-bottom: 0; transition: padding-bottom .26s ease; }
-body.nb-on:is(.nb-away, .sidebar-open) :is(#shoppingDetail > .overflow-y-auto, #listsDetailScroll) { padding-bottom: calc(1rem + var(--nb-h)) !important; }
+body.nb-on:not(.child-lock) :is(#shoppingDetail > .overflow-y-auto, #listsDetailScroll) { padding-bottom: 1rem !important; scroll-padding-bottom: 0; transition: padding-bottom .26s ease; }
+body.nb-on:not(.child-lock):is(.nb-away, .sidebar-open) :is(#shoppingDetail > .overflow-y-auto, #listsDetailScroll) { padding-bottom: calc(1rem + var(--nb-h)) !important; }
 
 /* "More" – every menu as a grid (sheet .hp-overlay/.hp-sheet from css/kurzbefehle.css) */
 #nbMore { z-index: 330; }
